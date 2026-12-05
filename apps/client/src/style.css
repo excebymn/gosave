@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "../../../packages/shared/src/theme.css";
+
+@layer base {
+  html {
+    background-color: var(--color-latar);
+    color: var(--color-tinta);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-biru-500);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

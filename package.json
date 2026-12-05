@@ -1,0 +1,26 @@
+{
+  "name": "gosave",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GoSave: aplikasi tabungan siswa untuk unit bank mini sekolah",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @gosave/client",
+    "build": "npm run build -w @gosave/client",
+    "build:native": "npm run build:native -w @gosave/client",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "icons": "node scripts/make-icons.mjs",
+    "desktop": "npm run build:native && npm run start -w @gosave/desktop"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.0"
+  }
+}

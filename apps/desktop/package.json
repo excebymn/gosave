@@ -1,0 +1,48 @@
+{
+  "name": "@gosave/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GoSave untuk desktop",
+  "author": "excebymn",
+  "homepage": "https://github.com/excebymn/gosave",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.15.0"
+  },
+  "build": {
+    "appId": "com.excebymn.gosave",
+    "productName": "GoSave",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": ["main.js", "package.json"],
+    "extraResources": [{ "from": "../client/dist", "to": "app" }],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "gosave-windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "gosave-windows.${ext}"
+    },
+    "mac": {
+      "target": [{ "target": "dmg" }],
+      "category": "public.app-category.finance",
+      "artifactName": "gosave-mac.${ext}"
+    },
+    "linux": {
+      "target": ["AppImage"],
+      "category": "Office",
+      "artifactName": "gosave-linux.${ext}"
+    }
+  }
+}

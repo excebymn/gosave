@@ -1,0 +1,42 @@
+/*
+  Token Tailwind v4 untuk GoSave.
+  Nilai warna harus sama dengan `colors` di brand.ts (dijaga oleh tes di shared.test.ts).
+  `static` supaya semua variabel selalu ikut keluar, juga yang dipakai lewat var(--color-...).
+*/
+@theme static {
+  --color-biru-50: #EEF4FF;
+  --color-biru-100: #DCE8FF;
+  --color-biru-200: #BCD2FF;
+  --color-biru-300: #8DB2FF;
+  --color-biru-400: #5C8CFF;
+  --color-biru-500: #2F6BFF;
+  --color-biru-600: #1F52E0;
+  --color-biru-700: #1A41B5;
+  --color-biru-800: #1B388F;
+  --color-biru-900: #1B3170;
+
+  --color-koin-50: #FFF8E1;
+  --color-koin-400: #FFC83D;
+  --color-koin-500: #F5B400;
+
+  --color-setor-50: #E7F7EE;
+  --color-setor-500: #12A150;
+  --color-setor-700: #0E7C3F;
+
+  --color-tarik-50: #FDECEC;
+  --color-tarik-500: #E5484D;
+  --color-tarik-700: #C93A3F;
+
+  --color-tinta: #14213D;
+  --color-redup: #5B6B8C;
+  --color-garis: #DDE4F3;
+  --color-latar: #F5F8FF;
+  --color-permukaan: #FFFFFF;
+
+  --font-sans: "Nunito Variable", Nunito, system-ui, sans-serif;
+
+  --radius-kartu: 20px;
+  --radius-kontrol: 12px;
+
+  --shadow-kartu: 0 1px 2px rgb(27 56 143 / 0.06), 0 6px 20px rgb(27 56 143 / 0.08);
+}

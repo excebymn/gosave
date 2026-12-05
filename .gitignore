@@ -1,0 +1,15 @@
+node_modules/
+dist/
+release/
+coverage/
+*.log
+.DS_Store
+
+# rahasia dan konfigurasi lokal
+.env
+.env.local
+.env.*.local
+
+# ikon turunan, dibuat ulang oleh `npm run icons` dari logo.svg
+apps/client/assets/
+apps/desktop/build/

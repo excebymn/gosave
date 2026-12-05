@@ -1,0 +1,20 @@
+export type KodeError =
+  | 'validasi'
+  | 'no_rekening_duplikat'
+  | 'nasabah_tidak_ada'
+  | 'nasabah_nonaktif'
+  | 'nasabah_punya_transaksi'
+  | 'saldo_kurang'
+
+/** Galat yang pesannya aman ditampilkan langsung ke pengguna. */
+export class GoSaveError extends Error {
+  readonly kode: KodeError
+  readonly detail?: unknown
+
+  constructor(kode: KodeError, pesan: string, detail?: unknown) {
+    super(pesan)
+    this.name = 'GoSaveError'
+    this.kode = kode
+    this.detail = detail
+  }
+}

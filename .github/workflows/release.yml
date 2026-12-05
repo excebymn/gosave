@@ -1,0 +1,123 @@
+name: Release
+
+# Jalankan dengan membuat tag, misalnya:  git tag v0.1.0 && git push origin v0.1.0
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npm run icons
+      - run: npm run build:native
+      - name: Siapkan proyek Android
+        working-directory: apps/client
+        run: |
+          [ -d android ] || npx cap add android
+          npx cap sync android
+      - name: Ikon Android
+        working-directory: apps/client
+        continue-on-error: true # bila gagal, APK tetap jadi dengan ikon bawaan Capacitor
+        run: npx capacitor-assets generate --android
+      - name: Build APK
+        working-directory: apps/client/android
+        # APK debug otomatis bertanda tangan debug sehingga bisa dipasang di HP.
+        # APK "release" tanpa tanda tangan tidak bisa dipasang sama sekali.
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - run: cp apps/client/android/app/build/outputs/apk/debug/app-debug.apk gosave-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: gosave-android.apk
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run icons
+      - run: npm run build:native
+      - run: npm run dist:win -w @gosave/desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: apps/desktop/release/gosave-windows.exe
+          if-no-files-found: error
+
+  mac:
+    runs-on: macos-latest
+    # Build mac paling mungkin bermasalah tanpa akun developer Apple. Bila gagal, rilis tetap
+    # terbit tanpa .dmg dan berkasnya bisa diunggah manual (lihat README).
+    continue-on-error: true
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run icons
+      - run: npm run build:native
+      - run: npm run dist:mac -w @gosave/desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: apps/desktop/release/gosave-mac.dmg
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run icons
+      - run: npm run build:native
+      - run: npm run dist:linux -w @gosave/desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: apps/desktop/release/gosave-linux.AppImage
+          if-no-files-found: error
+
+  publish:
+    needs: [android, windows, mac, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: berkas
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: berkas/*
+          generate_release_notes: true
