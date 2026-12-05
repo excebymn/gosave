@@ -75,6 +75,17 @@ Hal yang perlu diketahui:
 
 npm 12 tidak lagi menjalankan skrip instalasi dependensi secara otomatis. Paket yang butuh itu di sini: `electron`, `sharp`, `esbuild`. Tandanya `npm run dev`, `npm run icons`, atau `npm run desktop` gagal. Jalankan `npx cap doctor` di `apps/client` untuk melihat daftarnya, setujui tiap paket dengan `npm install-scripts approve <paket>`, lalu `npm rebuild`.
 
+## PWA (web)
+
+Versi web bisa dipasang dari browser dan dipakai offline. Service worker dan manifest dibuat oleh `vite-plugin-pwa`
+hanya pada build web. Build Android dan desktop (`--mode native`) tidak memakainya.
+
+- **Pembaruan** tidak memuat ulang sendiri. Saat ada versi baru, muncul pemberitahuan di bawah layar dan pengguna yang
+  memilih kapan memuat ulang, supaya isian yang belum disimpan tidak hilang.
+- **Mencoba secara lokal**: `npm run build && npm run preview -w @gosave/client`, buka alamatnya, lalu di DevTools
+  tab Application cek Manifest dan Service Workers. Mode dev (`npm run dev`) sengaja tidak mendaftarkan service worker.
+- **Mengganti logo** otomatis ikut mengganti ikon PWA lewat `npm run icons`.
+
 ## Catatan
 
 - Mode Demo menyimpan data di IndexedDB perangkat (`gosave_demo`). Mode Online (Supabase) dikerjakan di Hari 5.

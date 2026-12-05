@@ -414,3 +414,13 @@ Keputusan setelah rencana ini ditulis. Bagian di atas belum diubah, jadi bila ad
 | Ekspor di Android | Unduhan berkas lewat WebView belum dijamin tersimpan. Tersedia "Salin cadangan" sebagai gantinya. Penyimpanan berkas native (plugin Filesystem dan Share) dicatat sebagai pekerjaan lanjutan. |
 | Subtotal di `/transaksi` | Dihitung dari seluruh hasil filter, bukan dari 100 baris yang tampil. |
 | `/unduh` | Terbuka tanpa memilih peran. Versi terbaru dari API GitHub hanya pelengkap, tombol tidak bergantung padanya. |
+
+## Catatan revisi Hari 4
+
+| Topik | Keputusan |
+|---|---|
+| PWA | `vite-plugin-pwa` 1.3 (sudah mendukung Vite 8). Hanya aktif di build web; build `--mode native` memakai `disable: true`. |
+| Pendaftaran service worker | Manual di `src/pwa.ts` (`injectRegister: false`), tanpa modul virtual, sehingga build native tidak terpengaruh. |
+| Pembaruan | Mode `prompt`: pengguna memilih kapan memuat ulang. Pemeriksaan pembaruan tiap jam saat aplikasi dibiarkan terbuka. |
+| Offline | Seluruh berkas aplikasi (termasuk font) di-precache. Semua alamat dilayani dari `index.html` saat offline. Panggilan API GitHub di `/unduh` tidak di-cache. |
+| Pasang dari browser | Tombol "Pasang GoSave" muncul di `/unduh` dan `/pengaturan` hanya bila browser mengizinkan (`beforeinstallprompt`). |

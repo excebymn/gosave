@@ -12,6 +12,7 @@ import {
   resetDemo,
   type JumlahData,
 } from '../repo/demo'
+import { bisaDipasang, pasangAplikasi } from '../pwa'
 import { useSesi } from '../stores/sesi'
 
 const router = useRouter()
@@ -214,6 +215,12 @@ onMounted(muatJumlah)
       <p v-else class="rounded-kontrol bg-biru-50 px-4 py-3 text-biru-700">
         Data demo hanya bisa dikelola oleh Admin. Ganti peran untuk membukanya.
       </p>
+
+      <section v-if="bisaDipasang" class="rounded-kartu bg-permukaan p-5 shadow-kartu">
+        <h2 class="text-lg font-extrabold">Pasang aplikasi</h2>
+        <p class="mt-1 text-redup">Pasang GoSave di perangkat ini agar terbuka seperti aplikasi biasa dan bisa dipakai offline.</p>
+        <button type="button" class="tombol tombol-utama mt-3" @click="pasangAplikasi">Pasang GoSave</button>
+      </section>
 
       <p v-if="web" class="text-sm text-redup">
         Mau pakai di HP atau komputer?

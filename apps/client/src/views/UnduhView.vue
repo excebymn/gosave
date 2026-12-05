@@ -4,6 +4,7 @@ import { brand, formatTanggal } from '@gosave/shared'
 import LogoGoSave from '../components/LogoGoSave.vue'
 import { DOWNLOADS, LATEST_RELEASE_API, RELEASES_PAGE } from '../config/downloads'
 import { deteksiPlatform, type Platform } from '../config/platform'
+import { bisaDipasang, pasangAplikasi } from '../pwa'
 
 const platform = deteksiPlatform()
 
@@ -70,6 +71,16 @@ onMounted(async () => {
         Versi terbaru {{ versi }}<span v-if="terbit"> · terbit {{ terbit }}</span>
       </p>
     </header>
+
+    <div
+      v-if="bisaDipasang"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-kartu bg-biru-50 px-5 py-4"
+    >
+      <p class="text-sm text-biru-700">
+        <strong>Tanpa mengunduh berkas:</strong> pasang GoSave langsung dari browser ini, dan tetap bisa dipakai offline.
+      </p>
+      <button type="button" class="tombol tombol-utama" @click="pasangAplikasi">Pasang GoSave</button>
+    </div>
 
     <ul class="grid gap-4 sm:grid-cols-2">
       <li
