@@ -40,3 +40,17 @@ export function saldoPerNasabah(
   }
   return hasil
 }
+
+export interface BarisMutasi<T> {
+  transaksi: T
+  saldo: number // saldo setelah transaksi ini
+}
+
+/** Menambahkan saldo berjalan. Masukan harus sudah berurutan dari yang terlama. */
+export function mutasiDenganSaldo<T extends BarisHitung>(urutan: T[]): Array<BarisMutasi<T>> {
+  let berjalan = 0
+  return urutan.map((t) => {
+    berjalan += t.jenis_transaksi === 'Setor' ? t.nominal : -t.nominal
+    return { transaksi: t, saldo: berjalan }
+  })
+}

@@ -228,7 +228,14 @@ onBeforeUnmount(() => {
             <tbody>
               <tr v-for="n in daftar" :key="n.id" class="border-t border-garis">
                 <td class="py-2 pr-4 whitespace-nowrap">{{ rekening(n) }}</td>
-                <td class="py-2 pr-4 font-bold">{{ n.nama_siswa }}</td>
+                <td class="py-2 pr-4">
+                  <RouterLink
+                    :to="{ name: 'nasabah-detail', params: { id: n.id } }"
+                    class="font-bold text-biru-700 hover:underline"
+                  >
+                    {{ n.nama_siswa }}
+                  </RouterLink>
+                </td>
                 <td class="py-2 pr-4">{{ n.kelas }}</td>
                 <td class="py-2 pr-4">
                   <span

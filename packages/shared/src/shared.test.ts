@@ -8,7 +8,9 @@ import {
   colors,
   hitungRingkasan,
   hitungSaldo,
+  mutasiDenganSaldo,
   nasabahInputSchema,
+  parseCadangan,
   parseOrThrow,
   pesanGalat,
   saldoPerNasabah,
@@ -43,6 +45,13 @@ describe('hitung saldo dan ringkasan', () => {
 
   it('menghitung saldo semua nasabah sekaligus', () => {
     expect(saldoPerNasabah(data)).toEqual({ a: 30000, b: 10000 })
+  })
+})
+
+describe('mutasi dengan saldo berjalan', () => {
+  it('menghitung saldo setelah setiap transaksi', () => {
+    const baris = mutasiDenganSaldo([t('a', 'Setor', 50000), t('a', 'Tarik', 20000), t('a', 'Setor', 5000)])
+    expect(baris.map((b) => b.saldo)).toEqual([50000, 30000, 35000])
   })
 })
 
@@ -112,6 +121,12 @@ describe('hak akses can(peran, aksi)', () => {
     expect(can('petugas', 'pengguna.kelola')).toBe(false)
   })
 
+  it('hanya admin yang boleh mengelola data demo', () => {
+    expect(can('admin', 'demo.kelola')).toBe(true)
+    expect(can('petugas', 'demo.kelola')).toBe(false)
+    expect(can('tamu', 'demo.kelola')).toBe(false)
+  })
+
   it('admin boleh semuanya', () => {
     const aksi = ['nasabah.hapus', 'pengguna.kelola', 'transaksi_ditolak.tinjau', 'transaksi.input'] as const
     for (const a of aksi) expect(can('admin', a)).toBe(true)
@@ -149,6 +164,42 @@ describe('skema validasi', () => {
   it('nasabah: nama dan kelas wajib diisi', () => {
     expect(() => parseOrThrow(nasabahInputSchema, { nama_siswa: ' ', kelas: '5A' })).toThrow(GoSaveError)
     expect(() => parseOrThrow(nasabahInputSchema, { nama_siswa: 'Budi', kelas: '' })).toThrow(GoSaveError)
+  })
+})
+
+describe('parseCadangan', () => {
+  const A = '3f1d6a52-7f0b-4c52-9d0e-0a1b2c3d4e5f'
+  const B = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d'
+  const T1 = 'b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e'
+  const T2 = 'c3d4e5f6-a7b8-4c9d-8e0f-2a3b4c5d6e7f'
+  const waktu = '2026-12-05T10:00:00.000Z'
+  const nasabah = (id: string, no: string) => ({
+    id, no_rekening: no, nama_siswa: 'Ani', kelas: '5A', status: 'aktif', created_at: waktu, updated_at: waktu,
+  })
+  const trx = (id: string, id_nasabah: string, jenis: string, nominal: number) => ({
+    id, id_nasabah, jenis_transaksi: jenis, nominal, tanggal: '2026-12-01', petugas: 'Bu Rina',
+    id_petugas: null, keterangan: null, created_at: waktu,
+  })
+  const buat = (nas: unknown[], tr: unknown[]) =>
+    JSON.stringify({ aplikasi: 'GoSave', versi: 1, diekspor: waktu, nasabah: nas, transaksi_tabungan: tr })
+
+  it('menerima cadangan yang utuh', () => {
+    const c = parseCadangan(buat([nasabah(A, 'REK-0001'), nasabah(B, 'REK-0002')], [trx(T1, A, 'Setor', 5000)]))
+    expect(c.nasabah).toHaveLength(2)
+    expect(c.transaksi_tabungan).toHaveLength(1)
+  })
+
+  it('menolak teks yang bukan JSON dan JSON yang bukan cadangan GoSave', () => {
+    expect(() => parseCadangan('bukan json')).toThrow(GoSaveError)
+    expect(() => parseCadangan('{"a":1}')).toThrow(GoSaveError)
+  })
+
+  it('menolak no. rekening ganda, transaksi yatim, dan saldo negatif', () => {
+    expect(() => parseCadangan(buat([nasabah(A, 'REK-1'), nasabah(B, 'REK-1')], []))).toThrow(GoSaveError)
+    expect(() => parseCadangan(buat([nasabah(A, 'REK-1')], [trx(T1, B, 'Setor', 5000)]))).toThrow(GoSaveError)
+    expect(() =>
+      parseCadangan(buat([nasabah(A, 'REK-1')], [trx(T1, A, 'Setor', 1000), trx(T2, A, 'Tarik', 5000)])),
+    ).toThrow(GoSaveError)
   })
 })
 

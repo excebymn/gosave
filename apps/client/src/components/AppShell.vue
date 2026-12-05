@@ -1,17 +1,22 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { PERAN_INFO } from '@gosave/shared'
 import LogoGoSave from './LogoGoSave.vue'
 import { useSesi } from '../stores/sesi'
 
 const router = useRouter()
+const route = useRoute()
 const sesi = useSesi()
 
 const menu = [
-  { nama: 'dashboard', label: 'Dashboard' },
-  { nama: 'nasabah', label: 'Nasabah' },
-  { nama: 'transaksi', label: 'Transaksi' },
+  { nama: 'dashboard', path: '/dashboard', label: 'Dashboard' },
+  { nama: 'nasabah', path: '/nasabah', label: 'Nasabah' },
+  { nama: 'transaksi', path: '/transaksi', label: 'Transaksi' },
+  { nama: 'pengaturan', path: '/pengaturan', label: 'Pengaturan' },
 ]
+
+// Halaman anak (misalnya /nasabah/:id) tetap menyalakan menu induknya
+const aktif = (path: string) => route.path === path || route.path.startsWith(path + '/')
 
 function gantiPeran() {
   sesi.keluar()
@@ -30,16 +35,15 @@ function gantiPeran() {
     </header>
 
     <nav aria-label="Menu utama" class="-mx-1 flex gap-1 overflow-x-auto px-1">
-      <RouterLink v-for="m in menu" :key="m.nama" :to="{ name: m.nama }" custom v-slot="{ href, navigate, isActive }">
-        <a
-          :href="href"
-          :aria-current="isActive ? 'page' : undefined"
-          class="rounded-kontrol px-4 py-2 font-bold whitespace-nowrap transition-colors"
-          :class="isActive ? 'bg-biru-100 text-biru-700' : 'text-redup hover:bg-biru-50'"
-          @click="navigate"
-        >
-          {{ m.label }}
-        </a>
+      <RouterLink
+        v-for="m in menu"
+        :key="m.nama"
+        :to="{ name: m.nama }"
+        class="rounded-kontrol px-4 py-2 font-bold whitespace-nowrap transition-colors"
+        :class="aktif(m.path) ? 'bg-biru-100 text-biru-700' : 'text-redup hover:bg-biru-50'"
+        :aria-current="aktif(m.path) ? 'page' : undefined"
+      >
+        {{ m.label }}
       </RouterLink>
     </nav>
 

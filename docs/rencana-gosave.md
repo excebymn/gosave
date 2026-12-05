@@ -403,3 +403,14 @@ Keputusan setelah rencana ini ditulis. Bagian di atas belum diubah, jadi bila ad
 | APK rilis "belum ditandatangani", pengguna izinkan instal dari sumber tidak dikenal | APK **debug** (bertanda tangan debug). APK release tanpa tanda tangan tidak bisa dipasang sama sekali. Tanda tangan sendiri bisa menyusul. |
 | Hash router tidak disebut | Android dan desktop memakai hash router dan `base: './'` (build `--mode native`); web memakai alamat biasa |
 | Struktur `apps/client/src/config/downloads.ts` memakai `USERNAME` | Sudah diisi `excebymn/gosave` |
+
+## Catatan revisi Hari 3
+
+| Topik | Keputusan |
+|---|---|
+| Data demo (isi contoh, reset, ekspor, impor) | Hanya **Admin** (`demo.kelola`). Fungsinya ada di `repo/demo.ts`, di luar `BankRepo`, karena `SupabaseRepo` tidak boleh punya fungsi ini. |
+| Data contoh | Hanya bisa diisi saat data kosong. 8 nasabah, riwayat 12 pekan, selalu sama (benih tetap). Satu nasabah nonaktif dan satu tanpa transaksi, untuk mencoba semua fitur. |
+| Impor cadangan | Berkas diperiksa penuh sebelum apa pun dihapus: bentuk, id ganda, no. rekening ganda, transaksi tanpa nasabah, saldo negatif. Impor **mengganti** seluruh data. |
+| Ekspor di Android | Unduhan berkas lewat WebView belum dijamin tersimpan. Tersedia "Salin cadangan" sebagai gantinya. Penyimpanan berkas native (plugin Filesystem dan Share) dicatat sebagai pekerjaan lanjutan. |
+| Subtotal di `/transaksi` | Dihitung dari seluruh hasil filter, bukan dari 100 baris yang tampil. |
+| `/unduh` | Terbuka tanpa memilih peran. Versi terbaru dari API GitHub hanya pelengkap, tombol tidak bergantung padanya. |

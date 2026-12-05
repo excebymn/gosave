@@ -22,11 +22,26 @@ export const router = createRouter({
       meta: { perluPeran: true },
     },
     {
+      path: '/nasabah/:id',
+      name: 'nasabah-detail',
+      component: () => import('./views/NasabahDetailView.vue'),
+      props: true,
+      meta: { perluPeran: true },
+    },
+    {
       path: '/transaksi',
       name: 'transaksi',
       component: () => import('./views/TransaksiView.vue'),
       meta: { perluPeran: true },
     },
+    {
+      path: '/pengaturan',
+      name: 'pengaturan',
+      component: () => import('./views/PengaturanView.vue'),
+      meta: { perluPeran: true },
+    },
+    // Halaman unduh terbuka untuk siapa pun, tanpa memilih peran
+    { path: '/unduh', name: 'unduh', component: () => import('./views/UnduhView.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })

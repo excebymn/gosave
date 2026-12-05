@@ -10,6 +10,7 @@ export type Aksi =
   | 'transaksi.input'
   | 'pengguna.kelola'
   | 'transaksi_ditolak.tinjau'
+  | 'demo.kelola' // isi contoh, reset, impor, dan ekspor data demo
 
 const TAMU: Aksi[] = ['nasabah.lihat', 'transaksi.lihat']
 const PETUGAS: Aksi[] = [
@@ -19,7 +20,7 @@ const PETUGAS: Aksi[] = [
   'nasabah.ubah',
   'transaksi.input',
 ]
-const ADMIN: Aksi[] = [...PETUGAS, 'nasabah.hapus', 'pengguna.kelola', 'transaksi_ditolak.tinjau']
+const ADMIN: Aksi[] = [...PETUGAS, 'nasabah.hapus', 'pengguna.kelola', 'transaksi_ditolak.tinjau', 'demo.kelola']
 
 const IZIN: Record<Peran, ReadonlySet<Aksi>> = {
   tamu: new Set(TAMU),

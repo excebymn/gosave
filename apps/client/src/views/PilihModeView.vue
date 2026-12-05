@@ -7,6 +7,7 @@ import { useSesi } from '../stores/sesi'
 const router = useRouter()
 const sesi = useSesi()
 const daftarPeran: Peran[] = ['admin', 'petugas', 'tamu']
+const web = import.meta.env.MODE !== 'native' // di aplikasi Android dan desktop, tautan unduh tidak perlu
 
 function masuk(p: Peran) {
   sesi.pilihPeran(p)
@@ -40,5 +41,10 @@ function masuk(p: Peran) {
         </li>
       </ul>
     </section>
+
+    <p v-if="web" class="text-center text-sm text-redup">
+      Mau pakai di HP atau komputer?
+      <RouterLink :to="{ name: 'unduh' }" class="font-bold text-biru-700 hover:underline">Unduh aplikasinya</RouterLink>
+    </p>
   </main>
 </template>

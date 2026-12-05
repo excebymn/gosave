@@ -45,3 +45,39 @@ export function parseOrThrow<T extends z.ZodType>(schema: T, data: unknown): z.o
   if (hasil.success) return hasil.data
   throw new GoSaveError('validasi', hasil.error.issues[0]?.message ?? 'Data tidak valid.', hasil.error.issues)
 }
+
+// ---- Cadangan (ekspor/impor Mode Demo)
+
+const waktu = z.string().refine((s) => !Number.isNaN(Date.parse(s)), 'Waktu tidak valid.')
+
+export const nasabahRecordSchema = z.object({
+  id: z.string().uuid(),
+  no_rekening: z.string().min(1).max(20),
+  nama_siswa: z.string().min(1).max(100),
+  kelas: z.string().min(1).max(20),
+  status: z.enum(['aktif', 'nonaktif']),
+  created_at: waktu,
+  updated_at: waktu,
+})
+
+export const transaksiRecordSchema = z.object({
+  id: z.string().uuid(),
+  id_nasabah: z.string().uuid(),
+  jenis_transaksi: z.enum(['Setor', 'Tarik']),
+  nominal: z.number().int().positive().max(NOMINAL_MAKS),
+  tanggal,
+  petugas: z.string().min(1).max(100),
+  id_petugas: z.string().nullable(),
+  keterangan: z.string().max(500).nullable(),
+  created_at: waktu,
+})
+
+export const cadanganSchema = z.object({
+  aplikasi: z.literal('GoSave'),
+  versi: z.literal(1),
+  diekspor: z.string(),
+  nasabah: z.array(nasabahRecordSchema),
+  transaksi_tabungan: z.array(transaksiRecordSchema),
+})
+
+export type Cadangan = z.output<typeof cadanganSchema>
