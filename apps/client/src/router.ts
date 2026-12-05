@@ -15,6 +15,18 @@ export const router = createRouter({
       component: () => import('./views/DashboardView.vue'),
       meta: { perluPeran: true },
     },
+    {
+      path: '/nasabah',
+      name: 'nasabah',
+      component: () => import('./views/NasabahView.vue'),
+      meta: { perluPeran: true },
+    },
+    {
+      path: '/transaksi',
+      name: 'transaksi',
+      component: () => import('./views/TransaksiView.vue'),
+      meta: { perluPeran: true },
+    },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })

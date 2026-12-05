@@ -1,6 +1,6 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { can, type Aksi, type Peran } from '@gosave/shared'
+import { PERAN_INFO, can, type Aksi, type Peran } from '@gosave/shared'
 
 const KUNCI = 'gosave_peran'
 const PERAN_VALID: Peran[] = ['admin', 'petugas', 'tamu']
@@ -27,6 +27,9 @@ export const useSesi = defineStore('sesi', () => {
   const mode = ref<'demo' | 'online'>('demo')
   const peran = ref<Peran | null>(baca())
 
+  // Mode Demo tidak punya akun. Di Mode Online (Hari 5) ini diganti nama pengguna yang login.
+  const namaPetugas = computed(() => (peran.value ? `${PERAN_INFO[peran.value].label} (demo)` : ''))
+
   function pilihPeran(p: Peran) {
     peran.value = p
     simpan(p)
@@ -41,5 +44,5 @@ export const useSesi = defineStore('sesi', () => {
     return peran.value ? can(peran.value, aksi) : false
   }
 
-  return { mode, peran, pilihPeran, keluar, boleh }
+  return { mode, peran, namaPetugas, pilihPeran, keluar, boleh }
 })

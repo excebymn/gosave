@@ -18,3 +18,10 @@ export class GoSaveError extends Error {
     this.detail = detail
   }
 }
+
+/** Pesan yang aman ditampilkan. Galat tak dikenal dicatat ke konsol dan diganti pesan umum. */
+export function pesanGalat(e: unknown): string {
+  if (e instanceof GoSaveError) return e.message
+  console.error(e)
+  return 'Terjadi masalah. Coba lagi.'
+}

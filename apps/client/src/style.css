@@ -14,6 +14,27 @@
   }
 }
 
+@layer components {
+  .input {
+    @apply w-full rounded-kontrol border border-garis bg-permukaan px-3 py-2 text-tinta placeholder:text-redup;
+  }
+  .tombol {
+    @apply inline-flex items-center justify-center rounded-kontrol px-4 py-2 font-bold transition-colors disabled:opacity-50;
+  }
+  .tombol-kecil {
+    @apply px-3 py-1 text-sm;
+  }
+  .tombol-utama {
+    @apply bg-biru-600 text-white hover:bg-biru-700;
+  }
+  .tombol-sekunder {
+    @apply border border-garis bg-permukaan text-tinta hover:border-biru-300;
+  }
+  .tombol-bahaya {
+    @apply bg-tarik-700 text-white hover:opacity-90;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

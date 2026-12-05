@@ -13,7 +13,7 @@
     "dist:linux": "electron-builder --linux --publish never"
   },
   "devDependencies": {
-    "electron": "^45.0.0",
+    "electron": "45.6.1",
     "electron-builder": "^26.15.0"
   },
   "build": {
@@ -23,10 +23,25 @@
       "output": "release",
       "buildResources": "build"
     },
-    "files": ["main.js", "package.json"],
-    "extraResources": [{ "from": "../client/dist", "to": "app" }],
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../client/dist",
+        "to": "app"
+      }
+    ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "artifactName": "gosave-windows.${ext}"
     },
     "nsis": {
@@ -35,12 +50,19 @@
       "artifactName": "gosave-windows.${ext}"
     },
     "mac": {
-      "target": [{ "target": "dmg" }],
+      "target": [
+        {
+          "target": "dmg"
+        }
+      ],
       "category": "public.app-category.finance",
       "artifactName": "gosave-mac.${ext}"
     },
     "linux": {
-      "target": ["AppImage"],
+      "target": [
+        "AppImage"
+      ],
+      "executableName": "gosave",
       "category": "Office",
       "artifactName": "gosave-linux.${ext}"
     }

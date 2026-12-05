@@ -29,3 +29,14 @@ export type HasilValidasi = { ok: true } | { ok: false; pesan: string }
 export function validasiPenarikan(saldo: number, nominal: number): HasilValidasi {
   return nominal > saldo ? { ok: false, pesan: copy.saldoKurang(saldo) } : { ok: true }
 }
+
+/** Saldo setiap nasabah dalam satu kali jalan: { [id_nasabah]: saldo }. */
+export function saldoPerNasabah(
+  transaksi: Array<BarisHitung & Pick<Transaksi, 'id_nasabah'>>,
+): Record<string, number> {
+  const hasil: Record<string, number> = {}
+  for (const t of transaksi) {
+    hasil[t.id_nasabah] = (hasil[t.id_nasabah] ?? 0) + (t.jenis_transaksi === 'Setor' ? t.nominal : -t.nominal)
+  }
+  return hasil
+}

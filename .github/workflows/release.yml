@@ -21,7 +21,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      # Runner sudah membawa Android SDK. Action setup-android gagal di sdkmanager ("package tools"),
+      # jadi cukup menerima lisensi agar Gradle bisa mengunduh komponen yang kurang.
+      - name: Terima lisensi Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
       - run: npm ci
       - run: npm run icons
       - run: npm run build:native

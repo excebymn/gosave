@@ -10,6 +10,8 @@ import {
   hitungSaldo,
   nasabahInputSchema,
   parseOrThrow,
+  pesanGalat,
+  saldoPerNasabah,
   samarkanRekening,
   transaksiInputSchema,
   validasiPenarikan,
@@ -37,6 +39,26 @@ describe('hitung saldo dan ringkasan', () => {
 
   it('daftar kosong menghasilkan nol', () => {
     expect(hitungRingkasan([])).toEqual({ setor: 0, tarik: 0, saldo: 0 })
+  })
+
+  it('menghitung saldo semua nasabah sekaligus', () => {
+    expect(saldoPerNasabah(data)).toEqual({ a: 30000, b: 10000 })
+  })
+})
+
+describe('pesanGalat', () => {
+  it('memakai pesan GoSaveError apa adanya', () => {
+    expect(pesanGalat(new GoSaveError('validasi', 'Nama siswa wajib diisi.'))).toBe('Nama siswa wajib diisi.')
+  })
+
+  it('mengganti galat tak dikenal dengan pesan umum', () => {
+    const asli = console.error
+    console.error = () => {}
+    try {
+      expect(pesanGalat(new Error('rahasia teknis'))).toBe('Terjadi masalah. Coba lagi.')
+    } finally {
+      console.error = asli
+    }
   })
 })
 
