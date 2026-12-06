@@ -75,6 +75,18 @@ Hal yang perlu diketahui:
 
 npm 12 tidak lagi menjalankan skrip instalasi dependensi secara otomatis. Paket yang butuh itu di sini: `electron`, `sharp`, `esbuild`. Tandanya `npm run dev`, `npm run icons`, atau `npm run desktop` gagal. Jalankan `npx cap doctor` di `apps/client` untuk melihat daftarnya, setujui tiap paket dengan `npm install-scripts approve <paket>`, lalu `npm rebuild`.
 
+## Mode Online (Supabase)
+
+Opsional. Tanpa konfigurasi, aplikasi berjalan dalam Mode Demo (data di perangkat). Dengan konfigurasi, aplikasi
+menawarkan Mode Online: database bersama, login admin dan petugas, dan tampilan baca-saja untuk tamu.
+Langkah lengkapnya ada di [`supabase/README.md`](supabase/README.md). Ringkasnya:
+
+1. Buat proyek Supabase (region Singapore), jalankan `supabase/0001_skema.sql` lalu `0002_keamanan.sql`, buat admin lewat `pengguna.sql`.
+2. Jalankan `supabase/uji-keamanan.sql` dan pastikan hasilnya `UJI SELESAI`.
+3. Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` (kunci publik) di `apps/client/.env.local`, Vercel, dan GitHub Variables.
+
+Hak akses dijaga oleh database (RLS dan trigger), bukan hanya oleh tampilan. **Jangan pernah memakai kunci `service_role` atau secret di aplikasi.**
+
 ## PWA (web)
 
 Versi web bisa dipasang dari browser dan dipakai offline. Service worker dan manifest dibuat oleh `vite-plugin-pwa`

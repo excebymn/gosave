@@ -28,6 +28,12 @@ jobs:
       - run: npm ci
       - run: npm run icons
       - run: npm run build:native
+        env:
+          # Nilai publik (URL dan publishable/anon key), diatur di GitHub: Settings > Secrets and variables > Actions > Variables.
+          # Bila kosong, aplikasi yang dihasilkan hanya punya Mode Demo.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_ONLINE_TAMU: ${{ vars.VITE_ONLINE_TAMU }}
       - name: Siapkan proyek Android
         working-directory: apps/client
         run: |
@@ -62,6 +68,12 @@ jobs:
       - run: npm ci
       - run: npm run icons
       - run: npm run build:native
+        env:
+          # Nilai publik (URL dan publishable/anon key), diatur di GitHub: Settings > Secrets and variables > Actions > Variables.
+          # Bila kosong, aplikasi yang dihasilkan hanya punya Mode Demo.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_ONLINE_TAMU: ${{ vars.VITE_ONLINE_TAMU }}
       - run: npm run dist:win -w @gosave/desktop
       - uses: actions/upload-artifact@v4
         with:
@@ -85,6 +97,12 @@ jobs:
       - run: npm ci
       - run: npm run icons
       - run: npm run build:native
+        env:
+          # Nilai publik (URL dan publishable/anon key), diatur di GitHub: Settings > Secrets and variables > Actions > Variables.
+          # Bila kosong, aplikasi yang dihasilkan hanya punya Mode Demo.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_ONLINE_TAMU: ${{ vars.VITE_ONLINE_TAMU }}
       - run: npm run dist:mac -w @gosave/desktop
       - uses: actions/upload-artifact@v4
         with:
@@ -103,6 +121,12 @@ jobs:
       - run: npm ci
       - run: npm run icons
       - run: npm run build:native
+        env:
+          # Nilai publik (URL dan publishable/anon key), diatur di GitHub: Settings > Secrets and variables > Actions > Variables.
+          # Bila kosong, aplikasi yang dihasilkan hanya punya Mode Demo.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_ONLINE_TAMU: ${{ vars.VITE_ONLINE_TAMU }}
       - run: npm run dist:linux -w @gosave/desktop
       - uses: actions/upload-artifact@v4
         with:

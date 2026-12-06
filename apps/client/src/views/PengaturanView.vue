@@ -12,6 +12,7 @@ import {
   resetDemo,
   type JumlahData,
 } from '../repo/demo'
+import { supabaseTersedia } from '../online/client'
 import { bisaDipasang, pasangAplikasi } from '../pwa'
 import { useSesi } from '../stores/sesi'
 
@@ -101,12 +102,24 @@ const pulihkan = () =>
     return `Cadangan dipulihkan: ${j.nasabah} nasabah dan ${j.transaksi} transaksi.`
   })
 
-function gantiPeran() {
-  sesi.keluar()
+async function gantiPeran() {
+  await sesi.keluar()
   router.push({ name: 'pilih-mode' })
 }
 
-onMounted(muatJumlah)
+async function pindahKeOnline() {
+  await sesi.keluar()
+  router.push({ name: 'pilih-mode' }) // halaman awal menghubungi server dulu, lalu menawarkan pilihan
+}
+
+async function pindahKeDemo() {
+  await sesi.keluar()
+  router.push({ name: 'pilih-mode', query: { mode: 'demo' } })
+}
+
+onMounted(() => {
+  if (sesi.mode === 'demo') muatJumlah() // hitungan ini hanya untuk data lokal Mode Demo
+})
 </script>
 
 <template>
@@ -115,20 +128,39 @@ onMounted(muatJumlah)
       <h1 class="text-2xl font-extrabold">Pengaturan</h1>
 
       <section class="rounded-kartu bg-permukaan p-5 shadow-kartu">
-        <h2 class="text-lg font-extrabold">Peran</h2>
+        <h2 class="text-lg font-extrabold">{{ sesi.mode === 'online' ? 'Akun' : 'Peran' }}</h2>
         <p class="mt-1 text-redup">
-          Kamu masuk sebagai <strong class="text-tinta">{{ sesi.peran ? PERAN_INFO[sesi.peran].label : '' }}</strong>.
-          {{ sesi.peran ? PERAN_INFO[sesi.peran].deskripsi + '.' : '' }}
+          <template v-if="sesi.mode === 'online' && sesi.peran !== 'tamu'">
+            Masuk sebagai <strong class="text-tinta">{{ sesi.namaOnline }}</strong>
+            ({{ sesi.peran ? PERAN_INFO[sesi.peran].label : '' }}).
+          </template>
+          <template v-else>
+            Kamu masuk sebagai <strong class="text-tinta">{{ sesi.peran ? PERAN_INFO[sesi.peran].label : '' }}</strong>.
+            {{ sesi.peran ? PERAN_INFO[sesi.peran].deskripsi + '.' : '' }}
+          </template>
         </p>
-        <button type="button" class="tombol tombol-sekunder mt-3" @click="gantiPeran">Ganti peran</button>
+        <button type="button" class="tombol tombol-sekunder mt-3" @click="gantiPeran">
+          {{ sesi.mode === 'online' ? 'Keluar' : 'Ganti peran' }}
+        </button>
       </section>
 
       <section class="rounded-kartu bg-permukaan p-5 shadow-kartu">
         <h2 class="text-lg font-extrabold">Mode</h2>
-        <p class="mt-1 text-redup">
-          Sekarang memakai <strong class="text-tinta">Mode Demo</strong>: data tersimpan di perangkat ini dan tidak
-          perlu internet. Mode Online (database bersama) menyusul setelah database online disiapkan.
+        <p v-if="sesi.mode === 'online'" class="mt-1 text-redup">
+          Sekarang memakai <strong class="text-tinta">Mode Online</strong>: data tersimpan di server dan dipakai bersama
+          semua perangkat.
         </p>
+        <p v-else class="mt-1 text-redup">
+          Sekarang memakai <strong class="text-tinta">Mode Demo</strong>: data tersimpan di perangkat ini dan tidak
+          perlu internet.
+          <template v-if="!supabaseTersedia"> Mode Online belum diaktifkan di aplikasi ini.</template>
+        </p>
+        <button v-if="sesi.mode === 'online'" type="button" class="tombol tombol-sekunder mt-3" @click="pindahKeDemo">
+          Pindah ke Mode Demo
+        </button>
+        <button v-else-if="supabaseTersedia" type="button" class="tombol tombol-sekunder mt-3" @click="pindahKeOnline">
+          Pindah ke Mode Online
+        </button>
       </section>
 
       <p v-if="pesan" role="status" class="rounded-kontrol bg-setor-50 px-4 py-3 font-bold text-setor-700">{{ pesan }}</p>
@@ -212,8 +244,11 @@ onMounted(muatJumlah)
         </div>
       </section>
 
-      <p v-else class="rounded-kontrol bg-biru-50 px-4 py-3 text-biru-700">
+      <p v-else-if="sesi.mode === 'demo'" class="rounded-kontrol bg-biru-50 px-4 py-3 text-biru-700">
         Data demo hanya bisa dikelola oleh Admin. Ganti peran untuk membukanya.
+      </p>
+      <p v-else class="rounded-kontrol bg-biru-50 px-4 py-3 text-biru-700">
+        Data Mode Online tersimpan di server. Cadangan dan pengelolaan akun dilakukan lewat dashboard Supabase.
       </p>
 
       <section v-if="bisaDipasang" class="rounded-kartu bg-permukaan p-5 shadow-kartu">

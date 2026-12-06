@@ -18,8 +18,8 @@ const menu = [
 // Halaman anak (misalnya /nasabah/:id) tetap menyalakan menu induknya
 const aktif = (path: string) => route.path === path || route.path.startsWith(path + '/')
 
-function gantiPeran() {
-  sesi.keluar()
+async function gantiPeran() {
+  await sesi.keluar()
   router.push({ name: 'pilih-mode' })
 }
 </script>
@@ -29,8 +29,13 @@ function gantiPeran() {
     <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
       <LogoGoSave />
       <div class="flex items-center gap-3 text-sm">
-        <span class="text-redup">{{ sesi.peran ? PERAN_INFO[sesi.peran].label : '' }}</span>
-        <button type="button" class="tombol tombol-kecil tombol-sekunder" @click="gantiPeran">Ganti peran</button>
+        <span class="text-redup">
+          {{ sesi.peran ? PERAN_INFO[sesi.peran].label : '' }}<template v-if="sesi.mode === 'online'">
+            · Online</template>
+        </span>
+        <button type="button" class="tombol tombol-kecil tombol-sekunder" @click="gantiPeran">
+          {{ sesi.mode === 'online' ? 'Keluar' : 'Ganti peran' }}
+        </button>
       </div>
     </header>
 

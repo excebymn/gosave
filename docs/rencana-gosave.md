@@ -424,3 +424,17 @@ Keputusan setelah rencana ini ditulis. Bagian di atas belum diubah, jadi bila ad
 | Pembaruan | Mode `prompt`: pengguna memilih kapan memuat ulang. Pemeriksaan pembaruan tiap jam saat aplikasi dibiarkan terbuka. |
 | Offline | Seluruh berkas aplikasi (termasuk font) di-precache. Semua alamat dilayani dari `index.html` saat offline. Panggilan API GitHub di `/unduh` tidak di-cache. |
 | Pasang dari browser | Tombol "Pasang GoSave" muncul di `/unduh` dan `/pengaturan` hanya bila browser mengizinkan (`beforeinstallprompt`). |
+
+## Catatan revisi Hari 5
+
+| Topik | Keputusan |
+|---|---|
+| Berkas SQL | `supabase/0001_skema.sql`, `0002_keamanan.sql`, `pengguna.sql`, `tutup-akses-tamu.sql`, dan `uji-keamanan.sql`. Dijalankan lewat SQL Editor, tanpa CLI. |
+| Penegak aturan | Trigger `transaksi_sebelum_simpan` menolak penarikan melebihi saldo (dengan penguncian baris nasabah), nasabah nonaktif, dan mengisi nama dan `id_petugas` dari akun yang login. Kode galat pendek (`saldo_kurang`, `nasabah_nonaktif`, `nasabah_tidak_ada`) diterjemahkan oleh `SupabaseRepo`. |
+| Nomor rekening | Dibuat database (sequence), bukan klien, agar tidak bentrok antar perangkat. |
+| Transaksi | Append-only: tidak ada izin ubah atau hapus lewat API. `id_petugas` memakai `on delete set null`. |
+| Akses | RLS menolak semuanya kecuali yang diizinkan. Akun tanpa baris di `profiles` tidak punya akses. Pendaftaran mandiri harus dimatikan di dashboard. |
+| Tamu | Tiga tampilan publik (`v_nasabah_publik`, `v_transaksi_publik`, `v_ringkasan_publik`), hanya nasabah aktif, tanpa `id_petugas` dan `keterangan`. Dapat ditutup dengan `tutup-akses-tamu.sql` dan `VITE_ONLINE_TAMU=false`. |
+| Pembacaan data | `SupabaseRepo` membaca semua halaman (bukan hanya 1000 baris pertama), karena saldo dihitung dari seluruh transaksi. |
+| Alur awal | Tanpa URL Supabase: langsung Mode Demo. Dengan URL: uji koneksi (5 detik), lalu pilihan mode, atau halaman "Tidak bisa menghubungi server" (coba lagi manual, atau lanjut Demo). Mode dan sesi diingat. |
+| Belum dikerjakan | Halaman kelola pengguna, dan log transaksi yang ditolak (izin `transaksi_ditolak.tinjau` sudah ada, tampilannya belum). Pengguna dibuat lewat dashboard Supabase. |

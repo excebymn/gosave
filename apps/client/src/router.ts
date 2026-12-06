@@ -40,13 +40,19 @@ export const router = createRouter({
       component: () => import('./views/PengaturanView.vue'),
       meta: { perluPeran: true },
     },
+    { path: '/login', name: 'login', component: () => import('./views/LoginView.vue') },
+    { path: '/tidak-terhubung', name: 'tidak-terhubung', component: () => import('./views/TidakTerhubungView.vue') },
     // Halaman unduh terbuka untuk siapa pun, tanpa memilih peran
     { path: '/unduh', name: 'unduh', component: () => import('./views/UnduhView.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const sesi = useSesi()
+  await sesi.pastikanSiap() // memulihkan mode dan sesi login yang tersimpan
+
   if (to.meta.perluPeran && !sesi.peran) return { name: 'pilih-mode' }
+  // Sudah punya peran: halaman awal tidak perlu ditampilkan lagi, kecuali sengaja memilih mode (?mode=demo)
+  if (to.name === 'pilih-mode' && sesi.peran && !to.query.mode) return { name: 'dashboard' }
 })

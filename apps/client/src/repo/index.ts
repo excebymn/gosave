@@ -1,11 +1,19 @@
+import { getSupabase } from '../online/client'
+import { useSesi } from '../stores/sesi'
 import type { BankRepo } from './BankRepo'
 import { LocalRepo } from './LocalRepo'
+import { SupabaseRepo } from './SupabaseRepo'
 
 export type { BankRepo } from './BankRepo'
 
-let instansi: BankRepo | null = null
+let lokal: LocalRepo | null = null
+let online: SupabaseRepo | null = null
 
-/** Hari 5: pilih SupabaseRepo bila mode online aktif. Untuk sekarang selalu Mode Demo. */
+/** Repo mengikuti mode yang sedang aktif. Halaman tidak perlu tahu data berasal dari mana. */
 export function getRepo(): BankRepo {
-  return (instansi ??= new LocalRepo())
+  const sesi = useSesi()
+  if (sesi.mode === 'online') {
+    return (online ??= new SupabaseRepo(getSupabase, () => useSesi().peran === 'tamu'))
+  }
+  return (lokal ??= new LocalRepo())
 }

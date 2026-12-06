@@ -5,6 +5,8 @@ export type KodeError =
   | 'nasabah_nonaktif'
   | 'nasabah_punya_transaksi'
   | 'saldo_kurang'
+  | 'jaringan' // tidak bisa menghubungi server
+  | 'tidak_berwenang' // tidak punya izin, atau sesi login habis
 
 /** Galat yang pesannya aman ditampilkan langsung ke pengguna. */
 export class GoSaveError extends Error {
