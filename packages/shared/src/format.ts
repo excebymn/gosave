@@ -15,3 +15,17 @@ export function formatTanggal(iso: string): string {
     year: 'numeric',
   })
 }
+
+/**
+ * Membaca nominal dari isian formulir. Isian <input type="number"> yang diikat dengan v-model
+ * menghasilkan ANGKA (bukan teks) bila terisi dan teks kosong bila kosong, jadi keduanya harus ditangani.
+ * Mengembalikan null bila kosong atau bukan angka.
+ */
+export function bacaNominal(masukan: unknown): number | null {
+  if (typeof masukan === 'number') return Number.isFinite(masukan) ? masukan : null
+  if (typeof masukan !== 'string') return null
+  const teks = masukan.trim()
+  if (teks === '') return null
+  const n = Number(teks)
+  return Number.isFinite(n) ? n : null
+}

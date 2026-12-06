@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   GoSaveError,
+  bacaNominal,
   buatId,
   buatNoRekening,
   can,
@@ -80,6 +81,27 @@ describe('validasi penarikan', () => {
 
   it('menerima penarikan sebesar saldo', () => {
     expect(validasiPenarikan(5000, 5000).ok).toBe(true)
+  })
+})
+
+describe('bacaNominal', () => {
+  it('menerima angka (hasil v-model pada input type=number) maupun teks', () => {
+    expect(bacaNominal(10000)).toBe(10000)
+    expect(bacaNominal('10000')).toBe(10000)
+    expect(bacaNominal(' 2500 ')).toBe(2500)
+  })
+
+  it('kosong atau bukan angka menjadi null', () => {
+    expect(bacaNominal('')).toBeNull()
+    expect(bacaNominal('   ')).toBeNull()
+    expect(bacaNominal('abc')).toBeNull()
+    expect(bacaNominal(Number.NaN)).toBeNull()
+    expect(bacaNominal(undefined)).toBeNull()
+    expect(bacaNominal(null)).toBeNull()
+  })
+
+  it('pecahan dikembalikan apa adanya agar ditolak oleh validasi', () => {
+    expect(bacaNominal('10.5')).toBe(10.5)
   })
 })
 

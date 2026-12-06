@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
+  bacaNominal,
   copy,
   formatTanggal,
   hitungRingkasan,
@@ -32,7 +33,7 @@ const galatDaftar = ref('')
 // Form catat
 const idNasabah = ref('')
 const jenis = ref<JenisTransaksi>('Setor')
-const nominalTeks = ref('')
+const nominalTeks = ref<string | number>('') // v-model pada input type=number berisi angka
 const tanggal = ref(tanggalLokal())
 const keterangan = ref('')
 const galat = ref('')
@@ -92,14 +93,13 @@ function resetFilter() {
 
 async function catat() {
   galat.value = ''
-  const nominal = Number(nominalTeks.value)
-  if (nominalTeks.value.trim() === '' || Number.isNaN(nominal)) {
-    galat.value = copy.nominalInvalid
-    return
-  }
-
   mencatat.value = true
   try {
+    const nominal = bacaNominal(nominalTeks.value)
+    if (nominal === null) {
+      galat.value = copy.nominalInvalid
+      return
+    }
     await repo.addTransaksi({
       id_nasabah: idNasabah.value,
       jenis_transaksi: jenis.value,

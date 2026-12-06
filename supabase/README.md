@@ -44,8 +44,11 @@ Akun yang tidak punya baris di tabel `profiles` bisa login, tetapi tidak bisa me
 Jalankan `uji-keamanan.sql` di SQL Editor. Skrip ini berpura-pura menjadi tamu, akun tanpa peran, admin, dan petugas
 secara bergantian, mencoba hal yang seharusnya ditolak, lalu membatalkan seluruh perubahannya.
 
-- **Hasil yang benar** adalah sebuah *galat* berbunyi `UJI SELESAI. Semua pemeriksaan lolos...` beserta daftar baris `OK`. Galat itu disengaja agar semua data uji dibatalkan.
-- Bila ada yang salah, galatnya berbunyi `GAGAL <nomor>: ...`. Jangan lanjut memakai Mode Online sebelum itu beres.
+1. Buat query baru, tempel **seluruh isi berkas**, jangan ada teks yang disorot, lalu Run.
+2. Hasilnya berupa tabel satu kolom.
+   - **Benar**: baris `OK 1`, `OK 2`, dan seterusnya, ditutup `SEMUA PEMERIKSAAN LOLOS`.
+   - **Ada baris `GAGAL ...`**: jangan lanjut memakai Mode Online. Kirim isi tabelnya ke pengembang.
+   - **Hanya "Success. No rows returned"**: yang dijalankan bukan skrip ini secara utuh. Ulangi dari langkah 1.
 
 ## 6. Hubungkan aplikasi
 
