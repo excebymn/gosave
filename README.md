@@ -3,8 +3,36 @@
 Aplikasi tabungan siswa untuk unit bank mini sekolah. Satu kode untuk web, Android, dan desktop.
 Tagline: *Nabung jadi gampang.*
 
-- Rencana lengkap: [`docs/rencana-gosave.md`](docs/rencana-gosave.md)
-- Identitas visual: [`BRAND.md`](BRAND.md)
+## Fitur
+
+- **Nasabah**: tambah, ubah, cari, nonaktifkan, dan hapus (hanya yang belum punya transaksi). Nomor rekening otomatis.
+- **Transaksi**: setor dan tarik dengan validasi saldo, riwayat dengan filter (jenis, nasabah, rentang tanggal), dan subtotal yang mengikuti filter.
+- **Detail nasabah**: mutasi lengkap dengan saldo berjalan.
+- **Tiga peran**: Admin, Petugas, dan Tamu (baca-saja, rekening disamarkan).
+- **Dua mode**: Mode Demo (data di perangkat, tanpa akun, bisa dicadangkan) dan Mode Online (Supabase, login, data bersama).
+- **Satu kode, banyak platform**: web (PWA yang bisa dipakai offline), Android (APK), dan desktop (Windows, Mac, Linux).
+- **Penjaga di database**: saldo tidak bisa negatif, transaksi tidak bisa diubah, dan nama petugas tidak bisa dipalsukan.
+
+## Dokumentasi
+
+| Untuk | Berkas |
+|---|---|
+| Admin dan petugas sekolah | [`docs/panduan-pengguna.md`](docs/panduan-pengguna.md) |
+| Rancangan data (ERD) dan aturan | [`docs/erd.md`](docs/erd.md) |
+| Menguji sebelum dipakai | [`docs/uji-manual.md`](docs/uji-manual.md) |
+| Latihan presentasi | [`docs/skenario-demo.md`](docs/skenario-demo.md) |
+| Menyiapkan Mode Online | [`supabase/README.md`](supabase/README.md) |
+| Menandatangani APK (pembaruan Android mulus) | [`docs/penandatanganan-android.md`](docs/penandatanganan-android.md) |
+| Rencana dan catatan keputusan | [`docs/rencana-gosave.md`](docs/rencana-gosave.md) |
+| Identitas visual | [`BRAND.md`](BRAND.md) |
+
+## Versi
+
+Nomor versi mengikuti isi aplikasi: `v1.x.y`. Naikkan angka terakhir (`v1.1.1`) untuk perbaikan, dan angka tengah (`v1.2.0`)
+untuk fitur baru. Perubahan yang hanya menyentuh dokumen atau tes tidak perlu rilis baru, karena aplikasi yang diunduh
+tidak berubah. Rilis dibuat dengan mendorong tag: `git tag v1.1.1 && git push origin v1.1.1`.
+Untuk mencoba build semua platform **tanpa menerbitkan rilis**, buka tab Actions, workflow **Release**, lalu **Run workflow**.
+Workflow ini juga menjalankan uji jalan (smoke test) untuk aplikasi desktop di Windows, macOS, dan Linux.
 
 ## Isi repo
 
@@ -31,7 +59,7 @@ Perintah lain:
 
 | Perintah | Fungsi |
 |---|---|
-| `npm test` | Tes `shared` dan `LocalRepo` |
+| `npm test` | Tes logika (`shared`, `LocalRepo`, data demo, `SupabaseRepo`) |
 | `npm run typecheck` | Pengecekan tipe seluruh workspace |
 | `npm run build` | Build web (hasil di `apps/client/dist`) |
 | `npm run desktop` | Build versi native lalu buka di Electron |

@@ -2,8 +2,29 @@
   Token Tailwind v4 untuk GoSave.
   Nilai warna harus sama dengan `colors` di brand.ts (dijaga oleh tes di shared.test.ts).
   `static` supaya semua variabel selalu ikut keluar, juga yang dipakai lewat var(--color-...).
+
+  Tiga palet peran:
+    langit  = Tamu    (biru muda, pastel)
+    biru    = Petugas (biru tua)
+    merah   = Admin
+  Komponen tidak menulis nama palet. Mereka memakai kelas `peran-*` (bg-peran-600, text-peran-700, ...),
+  dan warnanya mengikuti atribut data-peran di <html> (dipasang oleh App.vue). Pemetaannya ada di bawah
+  dan dijaga oleh tes yang sama.
 */
 @theme static {
+  /* Tamu: biru muda pastel. 600 ke atas aman untuk teks putih (kontras 4,9:1 dan lebih) */
+  --color-langit-50: #F0F8FF;
+  --color-langit-100: #DDF0FD;
+  --color-langit-200: #BCE0FA;
+  --color-langit-300: #8FCBF5;
+  --color-langit-400: #5FB2EE;
+  --color-langit-500: #3A9BE0;
+  --color-langit-600: #1D75B5;
+  --color-langit-700: #185E92;
+  --color-langit-800: #174D75;
+  --color-langit-900: #143E5E;
+
+  /* Petugas: biru tua (palet biru asli GoSave, sama dengan warna logo di 500) */
   --color-biru-50: #EEF4FF;
   --color-biru-100: #DCE8FF;
   --color-biru-200: #BCD2FF;
@@ -15,6 +36,18 @@
   --color-biru-800: #1B388F;
   --color-biru-900: #1B3170;
 
+  /* Admin: merah. Hanya untuk identitas admin, bukan untuk makna transaksi (Tarik memakai oranye) */
+  --color-merah-50: #FFF1F1;
+  --color-merah-100: #FFE0E1;
+  --color-merah-200: #FFC2C4;
+  --color-merah-300: #FF9DA1;
+  --color-merah-400: #F46C73;
+  --color-merah-500: #E0444D;
+  --color-merah-600: #C22A35;
+  --color-merah-700: #9C1E29;
+  --color-merah-800: #7C1A23;
+  --color-merah-900: #5E151C;
+
   --color-koin-50: #FFF8E1;
   --color-koin-400: #FFC83D;
   --color-koin-500: #F5B400;
@@ -23,14 +56,19 @@
   --color-setor-500: #12A150;
   --color-setor-700: #0E7C3F;
 
-  --color-tarik-50: #FDECEC;
-  --color-tarik-500: #E5484D;
-  --color-tarik-700: #C93A3F;
+  /* Tarik: oranye, supaya merah bebas dipakai admin */
+  --color-tarik-50: #FFF0E0;
+  --color-tarik-500: #F27A1A;
+  --color-tarik-700: #A84300;
+
+  /* Galat: pesan kesalahan. Bukan untuk makna transaksi */
+  --color-galat-50: #FDECEE;
+  --color-galat-700: #B3202F;
 
   --color-tinta: #14213D;
   --color-redup: #5B6B8C;
-  --color-garis: #DDE4F3;
-  --color-latar: #F5F8FF;
+  --color-garis: #E8E0D3;
+  --color-latar: #FBF7F1;
   --color-permukaan: #FFFFFF;
 
   --font-sans: "Nunito Variable", Nunito, system-ui, sans-serif;
@@ -38,5 +76,86 @@
   --radius-kartu: 20px;
   --radius-kontrol: 12px;
 
-  --shadow-kartu: 0 1px 2px rgb(27 56 143 / 0.06), 0 6px 20px rgb(27 56 143 / 0.08);
+  --shadow-kartu: 0 1px 2px rgb(60 40 20 / 0.05), 0 8px 24px rgb(60 40 20 / 0.07);
+  --shadow-angkat: 0 2px 4px rgb(60 40 20 / 0.06), 0 16px 36px rgb(60 40 20 / 0.12);
+
+  --animate-melayang: melayang 6s ease-in-out infinite;
+  --animate-denyut: denyut 2.4s ease-in-out infinite;
+  --animate-kilau: kilau 2.8s linear infinite;
+  --animate-kedip: kedip 1.1s step-end infinite;
+
+  @keyframes melayang {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes denyut {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.06); opacity: 0.85; }
+  }
+  @keyframes kedip {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  @keyframes kilau {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+}
+
+/*
+  Warna peran yang mengikuti data-peran. `inline` membuat kelas seperti bg-peran-600 langsung
+  menulis var(--peran-600), jadi nilainya berubah saat data-peran berubah tanpa membangun ulang CSS.
+*/
+@theme inline {
+  --color-peran-50: var(--peran-50);
+  --color-peran-100: var(--peran-100);
+  --color-peran-200: var(--peran-200);
+  --color-peran-300: var(--peran-300);
+  --color-peran-400: var(--peran-400);
+  --color-peran-500: var(--peran-500);
+  --color-peran-600: var(--peran-600);
+  --color-peran-700: var(--peran-700);
+  --color-peran-800: var(--peran-800);
+  --color-peran-900: var(--peran-900);
+}
+
+/* Tanpa peran (halaman pilih mode, login) memakai palet Petugas */
+:root,
+[data-peran='petugas'] {
+  --peran-50: var(--color-biru-50);
+  --peran-100: var(--color-biru-100);
+  --peran-200: var(--color-biru-200);
+  --peran-300: var(--color-biru-300);
+  --peran-400: var(--color-biru-400);
+  --peran-500: var(--color-biru-500);
+  --peran-600: var(--color-biru-600);
+  --peran-700: var(--color-biru-700);
+  --peran-800: var(--color-biru-800);
+  --peran-900: var(--color-biru-900);
+}
+
+[data-peran='tamu'] {
+  --peran-50: var(--color-langit-50);
+  --peran-100: var(--color-langit-100);
+  --peran-200: var(--color-langit-200);
+  --peran-300: var(--color-langit-300);
+  --peran-400: var(--color-langit-400);
+  --peran-500: var(--color-langit-500);
+  --peran-600: var(--color-langit-600);
+  --peran-700: var(--color-langit-700);
+  --peran-800: var(--color-langit-800);
+  --peran-900: var(--color-langit-900);
+}
+
+[data-peran='admin'] {
+  --peran-50: var(--color-merah-50);
+  --peran-100: var(--color-merah-100);
+  --peran-200: var(--color-merah-200);
+  --peran-300: var(--color-merah-300);
+  --peran-400: var(--color-merah-400);
+  --peran-500: var(--color-merah-500);
+  --peran-600: var(--color-merah-600);
+  --peran-700: var(--color-merah-700);
+  --peran-800: var(--color-merah-800);
+  --peran-900: var(--color-merah-900);
 }

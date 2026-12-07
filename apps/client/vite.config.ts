@@ -25,7 +25,7 @@ export default defineConfig(({ mode }) => ({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        background_color: '#F5F8FF',
+        background_color: '#FBF7F1',
         theme_color: '#2F6BFF',
         categories: ['finance', 'education'],
         icons: [

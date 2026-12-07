@@ -1,9 +1,14 @@
 name: Release
 
-# Jalankan dengan membuat tag, misalnya:  git tag v0.1.0 && git push origin v0.1.0
+# Dua cara menjalankan:
+#  1. Tag:  git tag v1.1.1 && git push origin v1.1.1
+#     Membangun semua platform, menguji jalan, lalu menerbitkan rilis.
+#  2. Tombol "Run workflow" di tab Actions (pilih branch main).
+#     Hanya membangun dan menguji jalan. Tidak menerbitkan apa pun, jadi aman untuk mencoba kapan saja.
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,6 +16,13 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
+    env:
+      # Kunci penandatangan APK (opsional). Cara membuatnya: docs/penandatanganan-android.md.
+      # Tanpa ini, APK memakai tanda tangan debug yang berganti di setiap rilis.
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,14 +55,54 @@ jobs:
         working-directory: apps/client
         continue-on-error: true # bila gagal, APK tetap jadi dengan ikon bawaan Capacitor
         run: npx capacitor-assets generate --android
-      - name: Build APK
+
+      # APK debug selalu dibuat lebih dulu sebagai cadangan, karena pasti bisa dipasang di HP.
+      - name: Build APK debug
         working-directory: apps/client/android
-        # APK debug otomatis bertanda tangan debug sehingga bisa dipasang di HP.
-        # APK "release" tanpa tanda tangan tidak bisa dipasang sama sekali.
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
       - run: cp apps/client/android/app/build/outputs/apk/debug/app-debug.apk gosave-android.apk
+
+      # Bila kunci penandatangan tersedia, APK debug di atas diganti dengan APK release yang ditandatangani
+      # kunci milik sendiri. Kunci yang tetap membuat versi baru bisa memperbarui versi lama tanpa uninstall.
+      # Bila langkah ini gagal, APK debug tetap dipakai dan rilis tidak terhenti.
+      - name: Tandatangani APK dengan kunci sendiri
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}
+        continue-on-error: true
+        working-directory: apps/client/android
+        run: |
+          set -euo pipefail
+          ./gradlew assembleRelease
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          "$BT/zipalign" -p -f 4 "$APK" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign \
+            --ks "$RUNNER_TEMP/release.jks" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --key-pass env:ANDROID_KEY_PASSWORD \
+            --out "$RUNNER_TEMP/signed.apk" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify "$RUNNER_TEMP/signed.apk"
+          cp "$RUNNER_TEMP/signed.apk" "$GITHUB_WORKSPACE/gosave-android.apk"
+          rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Catat jenis tanda tangan APK
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          INFO=$("$BT/apksigner" verify --print-certs gosave-android.apk 2>&1 || true)
+          if echo "$INFO" | grep -q "Android Debug"; then
+            echo "### APK memakai tanda tangan DEBUG" >> "$GITHUB_STEP_SUMMARY"
+            echo "Berganti di setiap rilis, jadi tidak bisa memperbarui versi lama (pemasangan gagal dengan pesan konflik paket). Atur kunci sendiri: docs/penandatanganan-android.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### APK ditandatangani dengan kunci sendiri" >> "$GITHUB_STEP_SUMMARY"
+            echo "Versi baru bisa memperbarui versi lama tanpa uninstall." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "$INFO" | head -4 >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/upload-artifact@v4
         with:
           name: android
@@ -69,8 +121,6 @@ jobs:
       - run: npm run icons
       - run: npm run build:native
         env:
-          # Nilai publik (URL dan publishable/anon key), diatur di GitHub: Settings > Secrets and variables > Actions > Variables.
-          # Bila kosong, aplikasi yang dihasilkan hanya punya Mode Demo.
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_ONLINE_TAMU: ${{ vars.VITE_ONLINE_TAMU }}
@@ -80,6 +130,15 @@ jobs:
           name: windows
           path: apps/desktop/release/gosave-windows.exe
           if-no-files-found: error
+      # Menjalankan aplikasi hasil kemasan di Windows sungguhan (runner), memastikan jendelanya tampil
+      # dan IndexedDB berfungsi. Dijalankan setelah unggah agar berkasnya tetap tersedia bila uji ini gagal.
+      - name: Uji jalan (smoke test)
+        shell: pwsh
+        run: |
+          $env:GOSAVE_SMOKE_OUT = Join-Path $PWD 'smoke-result.txt'
+          $p = Start-Process -FilePath 'apps/desktop/release/win-unpacked/GoSave.exe' -ArgumentList '--smoke-test' -PassThru -Wait
+          if (Test-Path $env:GOSAVE_SMOKE_OUT) { Get-Content $env:GOSAVE_SMOKE_OUT } else { Write-Host 'Tidak ada laporan dari aplikasi.' }
+          exit $p.ExitCode
 
   mac:
     runs-on: macos-latest
@@ -98,8 +157,6 @@ jobs:
       - run: npm run icons
       - run: npm run build:native
         env:
-          # Nilai publik (URL dan publishable/anon key), diatur di GitHub: Settings > Secrets and variables > Actions > Variables.
-          # Bila kosong, aplikasi yang dihasilkan hanya punya Mode Demo.
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_ONLINE_TAMU: ${{ vars.VITE_ONLINE_TAMU }}
@@ -109,6 +166,13 @@ jobs:
           name: mac
           path: apps/desktop/release/gosave-mac.dmg
           if-no-files-found: error
+      - name: Uji jalan (smoke test)
+        run: |
+          APP=$(ls -d apps/desktop/release/mac*/GoSave.app | head -1)
+          echo "Menjalankan $APP"
+          GOSAVE_SMOKE_OUT="$PWD/smoke-result.txt" "$APP/Contents/MacOS/GoSave" --smoke-test || STATUS=$?
+          cat smoke-result.txt || echo "Tidak ada laporan dari aplikasi."
+          exit ${STATUS:-0}
 
   linux:
     runs-on: ubuntu-latest
@@ -122,8 +186,6 @@ jobs:
       - run: npm run icons
       - run: npm run build:native
         env:
-          # Nilai publik (URL dan publishable/anon key), diatur di GitHub: Settings > Secrets and variables > Actions > Variables.
-          # Bila kosong, aplikasi yang dihasilkan hanya punya Mode Demo.
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_ONLINE_TAMU: ${{ vars.VITE_ONLINE_TAMU }}
@@ -133,8 +195,15 @@ jobs:
           name: linux
           path: apps/desktop/release/gosave-linux.AppImage
           if-no-files-found: error
+      - name: Uji jalan (smoke test)
+        run: |
+          GOSAVE_SMOKE_OUT="$PWD/smoke-result.txt" xvfb-run -a apps/desktop/release/linux-unpacked/gosave --smoke-test --no-sandbox --disable-gpu || STATUS=$?
+          cat smoke-result.txt || echo "Tidak ada laporan dari aplikasi."
+          exit ${STATUS:-0}
 
   publish:
+    # Hanya saat dijalankan lewat tag. Tombol "Run workflow" tidak menerbitkan apa pun.
+    if: startsWith(github.ref, 'refs/tags/')
     needs: [android, windows, mac, linux]
     runs-on: ubuntu-latest
     permissions:

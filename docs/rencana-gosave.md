@@ -438,3 +438,22 @@ Keputusan setelah rencana ini ditulis. Bagian di atas belum diubah, jadi bila ad
 | Pembacaan data | `SupabaseRepo` membaca semua halaman (bukan hanya 1000 baris pertama), karena saldo dihitung dari seluruh transaksi. |
 | Alur awal | Tanpa URL Supabase: langsung Mode Demo. Dengan URL: uji koneksi (5 detik), lalu pilihan mode, atau halaman "Tidak bisa menghubungi server" (coba lagi manual, atau lanjut Demo). Mode dan sesi diingat. |
 | Belum dikerjakan | Halaman kelola pengguna, dan log transaksi yang ditolak (izin `transaksi_ditolak.tinjau` sudah ada, tampilannya belum). Pengguna dibuat lewat dashboard Supabase. |
+
+## Catatan revisi Hari 6
+
+| Topik | Keputusan |
+|---|---|
+| Dokumentasi | `panduan-pengguna.md` (bahasa awam), `erd.md` (diagram Mermaid dan `erd.png`), `uji-manual.md` (daftar centang dengan angka pasti dari data contoh), `skenario-demo.md`. |
+| Tes | Tabel hak akses dikunci penuh: 10 aksi dikali 3 peran. Menambah aksi baru memaksa tabel tes diperbarui. |
+| Data contoh | Deterministik: 8 nasabah, 77 transaksi, setoran Rp724.000, penarikan Rp237.000, saldo Rp487.000. Dipakai sebagai angka acuan di daftar uji. |
+| Rilis v1.1 | Sudah dibuat sebagai `v1.1.0`. Hari 6 tidak mengubah perilaku aplikasi, jadi tidak ada rilis baru. |
+| Keterbatasan yang diketahui | Unduh cadangan di Android belum dijamin tersimpan (ada "Salin cadangan"). Belum ada pembaruan langsung antarperangkat. Belum ada halaman kelola pengguna dan log transaksi ditolak. |
+
+## Catatan revisi setelah uji perangkat
+
+| Topik | Keputusan |
+|---|---|
+| Windows dan macOS tidak bisa diuji manual | `main.js` punya mode `--smoke-test`. Workflow Release menjalankan aplikasi hasil kemasan di runner Windows, macOS, dan Linux, memeriksa bahwa halaman tampil dan IndexedDB berfungsi. Hasilnya lewat kode keluar dan berkas laporan. Tidak menguji installer, SmartScreen, atau Gatekeeper. |
+| Menguji tanpa rilis | Workflow Release bisa dijalankan dengan tombol Run workflow. Job `publish` hanya berjalan untuk tag. |
+| Konflik pembaruan APK | Kunci debug berganti di setiap rilis CI, jadi APK baru tidak bisa memperbarui yang lama. Penandatanganan dengan kunci tetap (Secrets) ditambahkan, dengan cadangan APK debug bila kunci belum diatur atau langkahnya gagal. Ringkasan job menyebut jenis tanda tangan yang dipakai. |
+| Pemasangan di Samsung | Langkah Auto Blocker dan Play Protect dimasukkan ke halaman `/unduh` dan panduan, plus jalan alternatif lewat PWA (Chrome, Instal aplikasi) tanpa APK. |

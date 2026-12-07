@@ -6,33 +6,200 @@
     background-color: var(--color-latar);
     color: var(--color-tinta);
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Perpindahan warna saat peran berganti terasa halus, bukan melompat */
+  body {
+    min-height: 100dvh;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-biru-500);
+    outline: 2px solid var(--color-peran-500);
     outline-offset: 2px;
   }
 }
 
 @layer components {
   .input {
-    @apply w-full rounded-kontrol border border-garis bg-permukaan px-3 py-2 text-tinta placeholder:text-redup;
+    @apply w-full rounded-kontrol border border-garis bg-permukaan px-3 py-2 text-tinta transition-shadow placeholder:text-redup focus:border-peran-400 focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--peran-300)_35%,transparent)] focus:outline-none;
   }
+
   .tombol {
-    @apply inline-flex items-center justify-center rounded-kontrol px-4 py-2 font-bold transition-colors disabled:opacity-50;
+    @apply inline-flex items-center justify-center rounded-kontrol px-4 py-2 font-bold transition-all duration-150 active:scale-[0.97] disabled:opacity-50 disabled:active:scale-100;
   }
   .tombol-kecil {
     @apply px-3 py-1 text-sm;
   }
   .tombol-utama {
-    @apply bg-biru-600 text-white hover:bg-biru-700;
+    @apply bg-peran-600 text-white shadow-sm hover:bg-peran-700 hover:shadow-md;
   }
   .tombol-sekunder {
-    @apply border border-garis bg-permukaan text-tinta hover:border-biru-300;
+    @apply border border-garis bg-permukaan text-tinta hover:border-peran-300 hover:bg-peran-50;
   }
+  .tombol-koin {
+    @apply bg-koin-400 text-tinta shadow-sm hover:bg-koin-500;
+  }
+  /* Konfirmasi hapus ("Yakin?"). Bukan merah, supaya tidak tertukar dengan identitas admin atau makna Tarik */
   .tombol-bahaya {
-    @apply bg-tarik-700 text-white hover:opacity-90;
+    @apply bg-tinta text-white ring-2 ring-tarik-500 ring-offset-2 ring-offset-latar hover:bg-black;
   }
+
+  /* Kartu */
+  .kartu {
+    @apply rounded-kartu bg-permukaan p-5 shadow-kartu;
+  }
+  .kartu-angkat {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-angkat;
+  }
+
+  /* Lencana kecil (chip) */
+  .lencana {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-bold;
+  }
+
+  /* Kerangka pemuatan: kotak abu yang berkilau pelan */
+  .rangka {
+    @apply animate-kilau rounded-kontrol bg-[linear-gradient(90deg,var(--color-garis)_25%,var(--color-latar)_50%,var(--color-garis)_75%)] bg-[length:200%_100%];
+  }
+}
+
+/* ---------- Gerak ---------- */
+
+/* Muncul saat masuk layar (komponen Muncul) */
+.muncul {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.muncul.muncul-tampil {
+  opacity: 1;
+  transform: none;
+}
+
+/* Transisi antar halaman (HalamanView) */
+.halaman-enter-active {
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.halaman-leave-active {
+  transition: opacity 0.12s ease;
+}
+.halaman-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.halaman-leave-to {
+  opacity: 0;
+}
+
+/* Pergantian isi kartu (kuis, tips): keluar ke kiri, masuk dari kanan */
+.geser-enter-active,
+.geser-leave-active {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+.geser-enter-from {
+  opacity: 0;
+  transform: translateX(14px);
+}
+.geser-leave-to {
+  opacity: 0;
+  transform: translateX(-14px);
+}
+
+/* Langkah alur catat transaksi: maju dari kanan */
+.langkah-enter-active,
+.langkah-leave-active {
+  transition:
+    opacity 0.22s ease,
+    transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.langkah-enter-from {
+  opacity: 0;
+  transform: translateX(28px);
+}
+.langkah-leave-to {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
+/* Daftar yang disaring: baris masuk, keluar, dan bergeser dengan halus */
+.daftar-enter-active,
+.daftar-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.2s ease;
+}
+.daftar-enter-from,
+.daftar-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.daftar-leave-active {
+  position: absolute;
+  inset-inline: 0;
+}
+.daftar-move {
+  transition: transform 0.2s ease;
+}
+
+/* Tanda centang yang digambar saat struk muncul */
+@keyframes gambar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.gambar-lingkaran {
+  stroke-dasharray: 176;
+  stroke-dashoffset: 176;
+  animation: gambar 0.55s ease-out forwards;
+}
+.gambar-centang {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: gambar 0.35s 0.45s ease-out forwards;
+}
+
+/* Laci menu admin di HP */
+.laci-enter-active,
+.laci-leave-active {
+  transition: opacity 0.2s ease;
+}
+.laci-enter-active .laci-panel,
+.laci-leave-active .laci-panel {
+  transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.laci-enter-from,
+.laci-leave-to {
+  opacity: 0;
+}
+.laci-enter-from .laci-panel,
+.laci-leave-to .laci-panel {
+  transform: translateX(-100%);
+}
+
+/* ---------- Halftone ---------- */
+
+/* Hiasan titik pada latar gelap (header petugas, sidebar admin). Murni CSS, tanpa gambar. */
+.halftone-hiasan {
+  background-image: radial-gradient(circle at center, color-mix(in srgb, var(--peran-300) 22%, transparent) 1.6px, transparent 2px);
+  background-size: 14px 14px;
+  mask-image: linear-gradient(120deg, transparent 30%, #000 100%);
+}
+
+/* Pengganti foto halftone selama berkasnya belum ada: titik membesar dari kiri bawah ke kanan atas */
+.halftone-kosong {
+  background-image:
+    radial-gradient(circle at center, var(--peran-400) 2.4px, transparent 2.8px),
+    radial-gradient(circle at center, var(--peran-300) 1.4px, transparent 1.8px);
+  background-size: 14px 14px, 14px 14px;
+  background-position: 0 0, 7px 7px;
+  mask-image: radial-gradient(ellipse at 70% 35%, #000 10%, transparent 70%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -40,6 +207,7 @@
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

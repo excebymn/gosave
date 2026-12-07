@@ -13,3 +13,8 @@ coverage/
 # ikon turunan, dibuat ulang oleh `npm run icons` dari logo.svg
 apps/client/assets/
 apps/desktop/build/
+
+# kunci penandatangan APK: JANGAN PERNAH di-commit (lihat docs/penandatanganan-android.md)
+*.jks
+*.keystore
+keystore.b64

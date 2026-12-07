@@ -33,7 +33,7 @@ function lanjutDemo() {
     <section class="flex flex-col gap-4 rounded-kartu bg-permukaan p-6 shadow-kartu">
       <h1 class="text-xl font-extrabold">{{ copy.tidakTerhubung.judul }}</h1>
       <p class="text-redup">{{ copy.tidakTerhubung.isi }}</p>
-      <p v-if="masihGagal" role="status" class="rounded-kontrol bg-tarik-50 px-4 py-3 text-sm text-tarik-700">
+      <p v-if="masihGagal" role="status" class="rounded-kontrol bg-galat-50 px-4 py-3 text-sm text-galat-700">
         Masih belum bisa terhubung.
       </p>
       <div class="flex flex-col gap-3">

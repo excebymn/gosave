@@ -49,10 +49,10 @@ async function kirim() {
         <input id="sandi" v-model="kataSandi" class="input" type="password" autocomplete="current-password" required />
       </div>
 
-      <p v-if="galat" role="alert" class="rounded-kontrol bg-tarik-50 px-4 py-3 text-tarik-700">{{ galat }}</p>
+      <p v-if="galat" role="alert" class="rounded-kontrol bg-galat-50 px-4 py-3 text-galat-700">{{ galat }}</p>
 
       <button type="submit" class="tombol tombol-utama" :disabled="masuk">{{ masuk ? 'Masuk…' : 'Masuk' }}</button>
-      <RouterLink :to="{ name: 'pilih-mode' }" class="text-center text-sm font-bold text-biru-700 hover:underline">
+      <RouterLink :to="{ name: 'pilih-mode' }" class="text-center text-sm font-bold text-peran-700 hover:underline">
         ← Kembali
       </RouterLink>
     </form>

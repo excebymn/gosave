@@ -1,0 +1,101 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import {
+  copy,
+  formatTanggal,
+  pesanGalat,
+  rupiah,
+  type Nasabah,
+  type Ringkasan,
+  type Transaksi,
+} from '@gosave/shared'
+import { getRepo } from '../../repo'
+import { useSesi } from '../../stores/sesi'
+
+const sesi = useSesi()
+
+const ringkasan = ref<Ringkasan>({ setor: 0, tarik: 0, saldo: 0 })
+const terbaru = ref<Transaksi[]>([])
+const namaNasabah = ref<Record<string, string>>({})
+const memuat = ref(true)
+const galat = ref('')
+
+onMounted(async () => {
+  try {
+    const repo = getRepo()
+    const [r, t, n] = await Promise.all([repo.ringkasan(), repo.listTransaksi({}), repo.listNasabah()])
+    ringkasan.value = r
+    terbaru.value = t.slice(0, 8)
+    namaNasabah.value = Object.fromEntries(n.map((x: Nasabah) => [x.id, x.nama_siswa]))
+  } catch (e) {
+    galat.value = pesanGalat(e)
+  } finally {
+    memuat.value = false
+  }
+})
+</script>
+
+<template>
+  <div class="flex flex-col gap-6">
+    <p v-if="galat" role="alert" class="rounded-kontrol bg-galat-50 px-4 py-3 text-galat-700">{{ galat }}</p>
+
+    <section class="grid gap-4 sm:grid-cols-3" aria-label="Ringkasan">
+      <div class="rounded-kartu bg-permukaan p-5 shadow-kartu">
+        <p class="text-sm text-redup">Total setoran</p>
+        <p class="mt-1 text-2xl font-extrabold text-setor-700">{{ rupiah(ringkasan.setor) }}</p>
+      </div>
+      <div class="rounded-kartu bg-permukaan p-5 shadow-kartu">
+        <p class="text-sm text-redup">Total penarikan</p>
+        <p class="mt-1 text-2xl font-extrabold text-tarik-700">{{ rupiah(ringkasan.tarik) }}</p>
+      </div>
+      <div class="rounded-kartu bg-peran-600 p-5 text-white shadow-kartu">
+        <p class="text-sm text-peran-100">Saldo mengendap</p>
+        <p class="mt-1 text-2xl font-extrabold">{{ rupiah(ringkasan.saldo) }}</p>
+      </div>
+    </section>
+
+    <section class="rounded-kartu bg-permukaan p-5 shadow-kartu">
+      <h2 class="text-lg font-extrabold">Transaksi terbaru</h2>
+
+      <div v-if="!memuat && !terbaru.length" class="mt-3 flex flex-wrap items-center gap-3">
+        <p class="text-redup">{{ copy.kosong.transaksi }}</p>
+        <RouterLink v-if="sesi.boleh('transaksi.input')" :to="{ name: 'transaksi' }" class="tombol tombol-kecil tombol-utama">
+          Catat transaksi
+        </RouterLink>
+      </div>
+
+      <div v-else-if="terbaru.length" class="mt-3 overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="text-redup">
+            <tr>
+              <th class="py-2 pr-4 font-bold">Tanggal</th>
+              <th class="py-2 pr-4 font-bold">Nasabah</th>
+              <th class="py-2 pr-4 font-bold">Jenis</th>
+              <th class="py-2 text-right font-bold">Nominal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="t in terbaru" :key="t.id" class="border-t border-garis">
+              <td class="py-2 pr-4 whitespace-nowrap">{{ formatTanggal(t.tanggal) }}</td>
+              <td class="py-2 pr-4">{{ namaNasabah[t.id_nasabah] ?? 'Nasabah dihapus' }}</td>
+              <td class="py-2 pr-4">
+                <span
+                  class="rounded-full px-2 py-0.5 font-bold"
+                  :class="t.jenis_transaksi === 'Setor' ? 'bg-setor-50 text-setor-700' : 'bg-tarik-50 text-tarik-700'"
+                >
+                  {{ t.jenis_transaksi }}
+                </span>
+              </td>
+              <td
+                class="py-2 text-right font-bold whitespace-nowrap"
+                :class="t.jenis_transaksi === 'Setor' ? 'text-setor-700' : 'text-tarik-700'"
+              >
+                {{ t.jenis_transaksi === 'Setor' ? '+' : '-' }}{{ rupiah(t.nominal) }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</template>

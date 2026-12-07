@@ -8,12 +8,20 @@ import { bisaDipasang, pasangAplikasi } from '../pwa'
 
 const platform = deteksiPlatform()
 
-const daftar: Array<{ id: Platform; nama: string; berkas: string; catatan: string }> = [
+const daftar: Array<{ id: Platform; nama: string; berkas: string; catatan: string; langkah?: string[] }> = [
   {
     id: 'android',
     nama: 'Android',
     berkas: 'gosave-android.apk',
-    catatan: 'Buka berkas APK-nya, lalu izinkan pemasangan dari sumber tidak dikenal bila diminta.',
+    catatan:
+      'Belum ada di Play Store, jadi dipasang manual. Atau lewati semuanya: buka alamat web GoSave di Chrome, lalu pilih “Instal aplikasi”.',
+    langkah: [
+      'Unduh berkasnya, lalu buka dari notifikasi unduhan atau aplikasi Berkas.',
+      'Bila diminta, izinkan pemasangan aplikasi tidak dikenal untuk browser atau aplikasi Berkas yang kamu pakai.',
+      'Samsung: bila pemasangan diblokir, matikan Auto Blocker di Pengaturan, Keamanan dan privasi. Nyalakan lagi setelah selesai.',
+      'Bila muncul peringatan Play Protect, pilih “Detail lainnya”, lalu “Tetap instal”.',
+      'Gagal dengan pesan konflik paket? Hapus GoSave versi lama dulu (cadangkan data Mode Demo lebih dulu), lalu pasang lagi.',
+    ],
   },
   {
     id: 'windows',
@@ -95,7 +103,12 @@ onMounted(async () => {
             Cocok untuk perangkatmu
           </span>
         </div>
-        <p class="grow text-sm text-redup">{{ p.catatan }}</p>
+        <div class="flex grow flex-col gap-2 text-sm text-redup">
+          <p>{{ p.catatan }}</p>
+          <ol v-if="p.langkah" class="list-decimal space-y-1 pl-5">
+            <li v-for="(langkah, i) in p.langkah" :key="i">{{ langkah }}</li>
+          </ol>
+        </div>
         <a
           :href="DOWNLOADS[p.id]"
           class="tombol"

@@ -9,7 +9,6 @@ import {
   type Nasabah,
   type StatusNasabah,
 } from '@gosave/shared'
-import AppShell from '../components/AppShell.vue'
 import { getRepo } from '../repo'
 import { useSesi } from '../stores/sesi'
 
@@ -137,134 +136,132 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <AppShell>
-    <div class="flex flex-col gap-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-extrabold">Nasabah</h1>
-        <button
-          v-if="sesi.boleh('nasabah.tambah') && !formTerbuka"
-          type="button"
-          class="tombol tombol-utama"
-          @click="bukaTambah"
-        >
-          {{ copy.aksi.tambahNasabah }}
-        </button>
+  <div class="flex flex-col gap-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl font-extrabold">Nasabah</h1>
+      <button
+        v-if="sesi.boleh('nasabah.tambah') && !formTerbuka"
+        type="button"
+        class="tombol tombol-utama"
+        @click="bukaTambah"
+      >
+        {{ copy.aksi.tambahNasabah }}
+      </button>
+    </div>
+
+    <p v-if="info" role="status" class="rounded-kontrol bg-setor-50 px-4 py-3 font-bold text-setor-700">{{ info }}</p>
+    <p v-if="galat" role="alert" class="rounded-kontrol bg-galat-50 px-4 py-3 text-galat-700">{{ galat }}</p>
+
+    <form
+      v-if="formTerbuka"
+      class="flex flex-col gap-4 rounded-kartu bg-permukaan p-5 shadow-kartu"
+      @submit.prevent="simpan"
+    >
+      <h2 class="text-lg font-extrabold">{{ idUbah ? 'Ubah nasabah' : copy.aksi.tambahNasabah }}</h2>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="flex flex-col gap-1">
+          <label for="nama" class="text-sm font-bold">Nama siswa</label>
+          <input id="nama" v-model="nama" class="input" type="text" autocomplete="off" required />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="kelas" class="text-sm font-bold">Kelas</label>
+          <input id="kelas" v-model="kelas" class="input" type="text" autocomplete="off" required />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="norek" class="text-sm font-bold">No. rekening</label>
+          <input
+            id="norek"
+            v-model="noRekening"
+            class="input"
+            type="text"
+            autocomplete="off"
+            placeholder="Dibuat otomatis bila dikosongkan"
+          />
+        </div>
+        <div v-if="idUbah" class="flex flex-col gap-1">
+          <label for="status" class="text-sm font-bold">Status</label>
+          <select id="status" v-model="status" class="input">
+            <option value="aktif">Aktif</option>
+            <option value="nonaktif">Nonaktif</option>
+          </select>
+        </div>
       </div>
 
-      <p v-if="info" role="status" class="rounded-kontrol bg-setor-50 px-4 py-3 font-bold text-setor-700">{{ info }}</p>
-      <p v-if="galat" role="alert" class="rounded-kontrol bg-tarik-50 px-4 py-3 text-tarik-700">{{ galat }}</p>
+      <p v-if="galatForm" role="alert" class="rounded-kontrol bg-galat-50 px-4 py-3 text-galat-700">{{ galatForm }}</p>
 
-      <form
-        v-if="formTerbuka"
-        class="flex flex-col gap-4 rounded-kartu bg-permukaan p-5 shadow-kartu"
-        @submit.prevent="simpan"
-      >
-        <h2 class="text-lg font-extrabold">{{ idUbah ? 'Ubah nasabah' : copy.aksi.tambahNasabah }}</h2>
+      <div class="flex gap-3">
+        <button type="submit" class="tombol tombol-utama" :disabled="menyimpan">{{ copy.aksi.simpan }}</button>
+        <button type="button" class="tombol tombol-sekunder" @click="tutupForm">Batal</button>
+      </div>
+    </form>
 
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div class="flex flex-col gap-1">
-            <label for="nama" class="text-sm font-bold">Nama siswa</label>
-            <input id="nama" v-model="nama" class="input" type="text" autocomplete="off" required />
-          </div>
-          <div class="flex flex-col gap-1">
-            <label for="kelas" class="text-sm font-bold">Kelas</label>
-            <input id="kelas" v-model="kelas" class="input" type="text" autocomplete="off" required />
-          </div>
-          <div class="flex flex-col gap-1">
-            <label for="norek" class="text-sm font-bold">No. rekening</label>
-            <input
-              id="norek"
-              v-model="noRekening"
-              class="input"
-              type="text"
-              autocomplete="off"
-              placeholder="Dibuat otomatis bila dikosongkan"
-            />
-          </div>
-          <div v-if="idUbah" class="flex flex-col gap-1">
-            <label for="status" class="text-sm font-bold">Status</label>
-            <select id="status" v-model="status" class="input">
-              <option value="aktif">Aktif</option>
-              <option value="nonaktif">Nonaktif</option>
-            </select>
-          </div>
-        </div>
+    <section class="rounded-kartu bg-permukaan p-5 shadow-kartu">
+      <label for="cari" class="sr-only">Cari nasabah</label>
+      <input
+        id="cari"
+        v-model="kata"
+        class="input"
+        type="search"
+        autocomplete="off"
+        placeholder="Cari nama, kelas, atau no. rekening"
+      />
 
-        <p v-if="galatForm" role="alert" class="rounded-kontrol bg-tarik-50 px-4 py-3 text-tarik-700">{{ galatForm }}</p>
+      <p v-if="!memuat && !daftar.length" class="mt-4 text-redup">
+        {{ kata ? 'Tidak ada nasabah yang cocok.' : copy.kosong.nasabah }}
+      </p>
 
-        <div class="flex gap-3">
-          <button type="submit" class="tombol tombol-utama" :disabled="menyimpan">{{ copy.aksi.simpan }}</button>
-          <button type="button" class="tombol tombol-sekunder" @click="tutupForm">Batal</button>
-        </div>
-      </form>
-
-      <section class="rounded-kartu bg-permukaan p-5 shadow-kartu">
-        <label for="cari" class="sr-only">Cari nasabah</label>
-        <input
-          id="cari"
-          v-model="kata"
-          class="input"
-          type="search"
-          autocomplete="off"
-          placeholder="Cari nama, kelas, atau no. rekening"
-        />
-
-        <p v-if="!memuat && !daftar.length" class="mt-4 text-redup">
-          {{ kata ? 'Tidak ada nasabah yang cocok.' : copy.kosong.nasabah }}
-        </p>
-
-        <div v-else-if="daftar.length" class="mt-4 overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="text-redup">
-              <tr>
-                <th class="py-2 pr-4 font-bold">No. rekening</th>
-                <th class="py-2 pr-4 font-bold">Nama</th>
-                <th class="py-2 pr-4 font-bold">Kelas</th>
-                <th class="py-2 pr-4 font-bold">Status</th>
-                <th class="py-2 pr-4 text-right font-bold">Saldo</th>
-                <th v-if="sesi.boleh('nasabah.ubah')" class="py-2 font-bold"><span class="sr-only">Aksi</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="n in daftar" :key="n.id" class="border-t border-garis">
-                <td class="py-2 pr-4 whitespace-nowrap">{{ rekening(n) }}</td>
-                <td class="py-2 pr-4">
-                  <RouterLink
-                    :to="{ name: 'nasabah-detail', params: { id: n.id } }"
-                    class="font-bold text-biru-700 hover:underline"
+      <div v-else-if="daftar.length" class="mt-4 overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="text-redup">
+            <tr>
+              <th class="py-2 pr-4 font-bold">No. rekening</th>
+              <th class="py-2 pr-4 font-bold">Nama</th>
+              <th class="py-2 pr-4 font-bold">Kelas</th>
+              <th class="py-2 pr-4 font-bold">Status</th>
+              <th class="py-2 pr-4 text-right font-bold">Saldo</th>
+              <th v-if="sesi.boleh('nasabah.ubah')" class="py-2 font-bold"><span class="sr-only">Aksi</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="n in daftar" :key="n.id" class="border-t border-garis">
+              <td class="py-2 pr-4 whitespace-nowrap">{{ rekening(n) }}</td>
+              <td class="py-2 pr-4">
+                <RouterLink
+                  :to="{ name: 'nasabah-detail', params: { id: n.id } }"
+                  class="font-bold text-peran-700 hover:underline"
+                >
+                  {{ n.nama_siswa }}
+                </RouterLink>
+              </td>
+              <td class="py-2 pr-4">{{ n.kelas }}</td>
+              <td class="py-2 pr-4">
+                <span
+                  class="rounded-full px-2 py-0.5 font-bold"
+                  :class="n.status === 'aktif' ? 'bg-peran-50 text-peran-700' : 'bg-garis text-redup'"
+                >
+                  {{ n.status === 'aktif' ? 'Aktif' : 'Nonaktif' }}
+                </span>
+              </td>
+              <td class="py-2 pr-4 text-right font-bold whitespace-nowrap">{{ rupiah(saldo[n.id] ?? 0) }}</td>
+              <td v-if="sesi.boleh('nasabah.ubah')" class="py-2 whitespace-nowrap">
+                <div class="flex justify-end gap-2">
+                  <button type="button" class="tombol tombol-kecil tombol-sekunder" @click="bukaUbah(n)">Ubah</button>
+                  <button
+                    v-if="sesi.boleh('nasabah.hapus')"
+                    type="button"
+                    class="tombol tombol-kecil"
+                    :class="idHapus === n.id ? 'tombol-bahaya' : 'tombol-sekunder'"
+                    @click="hapus(n)"
                   >
-                    {{ n.nama_siswa }}
-                  </RouterLink>
-                </td>
-                <td class="py-2 pr-4">{{ n.kelas }}</td>
-                <td class="py-2 pr-4">
-                  <span
-                    class="rounded-full px-2 py-0.5 font-bold"
-                    :class="n.status === 'aktif' ? 'bg-biru-50 text-biru-700' : 'bg-garis text-redup'"
-                  >
-                    {{ n.status === 'aktif' ? 'Aktif' : 'Nonaktif' }}
-                  </span>
-                </td>
-                <td class="py-2 pr-4 text-right font-bold whitespace-nowrap">{{ rupiah(saldo[n.id] ?? 0) }}</td>
-                <td v-if="sesi.boleh('nasabah.ubah')" class="py-2 whitespace-nowrap">
-                  <div class="flex justify-end gap-2">
-                    <button type="button" class="tombol tombol-kecil tombol-sekunder" @click="bukaUbah(n)">Ubah</button>
-                    <button
-                      v-if="sesi.boleh('nasabah.hapus')"
-                      type="button"
-                      class="tombol tombol-kecil"
-                      :class="idHapus === n.id ? 'tombol-bahaya' : 'tombol-sekunder'"
-                      @click="hapus(n)"
-                    >
-                      {{ idHapus === n.id ? copy.aksi.yakin : copy.aksi.hapus }}
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-  </AppShell>
+                    {{ idHapus === n.id ? copy.aksi.yakin : copy.aksi.hapus }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 </template>

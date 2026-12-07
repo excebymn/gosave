@@ -18,6 +18,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "icons": "node scripts/make-icons.mjs",
+    "halftone": "node scripts/make-halftone.mjs",
     "desktop": "npm run build:native && npm run start -w @gosave/desktop"
   },
   "devDependencies": {
