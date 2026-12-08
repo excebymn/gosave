@@ -62,3 +62,50 @@ export const PERAN_INFO: Record<Peran, { label: string; deskripsi: string }> = {
   petugas: { label: 'Petugas', deskripsi: 'Catat setoran dan penarikan' },
   tamu: { label: 'Tamu', deskripsi: 'Lihat saldo dan riwayat saja' },
 }
+
+// ---- Fitur Admin
+
+export interface Pengumuman {
+  id: string
+  judul: string
+  isi: string
+  tampil_sampai: string | null // YYYY-MM-DD, kosong = tanpa batas
+  aktif: boolean
+  created_at: string
+}
+
+export interface PengumumanInput {
+  id?: string
+  judul: string
+  isi: string
+  tampil_sampai?: string | null
+  aktif?: boolean
+}
+
+/** id_nasabah kosong = target seluruh sekolah (hanya satu). */
+export interface TargetTabungan {
+  id: string
+  id_nasabah: string | null
+  nama: string
+  nominal: number
+  tenggat: string | null
+  created_at: string
+}
+
+export interface TargetInput {
+  id?: string
+  id_nasabah?: string | null
+  nama: string
+  nominal: number
+  tenggat?: string | null
+}
+
+export interface LogAktivitas {
+  id: string
+  waktu: string // ISO 8601
+  id_pengguna: string | null
+  nama_pengguna: string
+  aksi: string
+  objek: string
+  rincian: string
+}

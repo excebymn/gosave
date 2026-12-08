@@ -30,7 +30,7 @@ function lanjutDemo() {
       <LogoGoSave />
     </div>
 
-    <section class="flex flex-col gap-4 rounded-kartu bg-permukaan p-6 shadow-kartu">
+    <section class="flex flex-col gap-4 rounded-kartu bg-permukaan p-6 border border-tinta">
       <h1 class="text-xl font-extrabold">{{ copy.tidakTerhubung.judul }}</h1>
       <p class="text-redup">{{ copy.tidakTerhubung.isi }}</p>
       <p v-if="masihGagal" role="status" class="rounded-kontrol bg-galat-50 px-4 py-3 text-sm text-galat-700">

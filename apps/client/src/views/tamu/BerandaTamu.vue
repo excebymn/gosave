@@ -20,13 +20,15 @@ import TargetSekolah from '../../components/tamu/TargetSekolah.vue'
 import TipsMenabung from '../../components/tamu/TipsMenabung.vue'
 import Muncul from '../../components/Muncul.vue'
 import { TARGET_SEKOLAH } from '../../config/tamu'
-import { getRepo } from '../../repo'
+import { getFitur, getRepo } from '../../repo'
 
 // Beranda Tamu: etalase yang ramah dan penuh gerak. Semua angka dihitung dari data yang sama dengan
 // halaman lain; nama siswa selalu lewat namaPublik (di packages/shared/src/tamu.ts).
 const nasabah = ref<Nasabah[]>([])
 const transaksi = ref<Transaksi[]>([])
 const total = ref(0)
+// Target dari Admin; bila belum ada (atau gagal dimuat) dipakai nilai bawaan di config/tamu.ts
+const target = ref<{ nama: string; nominal: number; tenggat: string | null }>({ ...TARGET_SEKOLAH })
 const memuat = ref(true)
 const galat = ref('')
 
@@ -37,6 +39,12 @@ onMounted(async () => {
     nasabah.value = n
     transaksi.value = t
     total.value = r.saldo
+    try {
+      const tg = await getFitur().targetSekolah()
+      if (tg) target.value = { nama: tg.nama, nominal: tg.nominal, tenggat: tg.tenggat }
+    } catch {
+      // fitur target belum tersedia: tetap pakai nilai bawaan
+    }
   } catch (e) {
     galat.value = pesanGalat(e)
   } finally {
@@ -60,7 +68,7 @@ function keSimulasi() {
     <p v-if="galat" role="alert" class="rounded-kontrol bg-galat-50 px-4 py-3 text-galat-700">{{ galat }}</p>
 
     <div v-if="memuat" class="flex flex-col gap-6" aria-busy="true" aria-label="Memuat">
-      <div class="rangka h-72 rounded-[28px]"></div>
+      <div class="rangka h-72"></div>
       <div class="rangka h-32 rounded-kartu"></div>
       <div class="rangka h-64 rounded-kartu"></div>
     </div>
@@ -70,10 +78,10 @@ function keSimulasi() {
 
       <Muncul>
         <TargetSekolah
-          :nama="TARGET_SEKOLAH.nama"
+          :nama="target.nama"
           :total="total"
-          :target="TARGET_SEKOLAH.nominal"
-          :tenggat="TARGET_SEKOLAH.tenggat"
+          :target="target.nominal"
+          :tenggat="target.tenggat"
         />
       </Muncul>
 

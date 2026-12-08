@@ -6,12 +6,15 @@
 
 ## Logo
 
-- Satu berkas untuk semua: `apps/client/public/logo.svg` (saat ini **placeholder**).
-- Saat logo asli siap, cukup timpa berkas itu dengan nama dan ukuran kanvas yang sama (512 x 512).
-- Buat kanvas penuh tanpa sudut membulat. Pembulatan dilakukan aplikasi lewat CSS, dan Android atau PWA memotongnya sendiri.
-- Taruh isi logo di area tengah (sekitar 60%) supaya tidak terpotong pada ikon adaptif Android.
-- Di header, logo dipasang berdampingan dengan teks "GoSave" (font Nunito, tebal), jadi logo tidak perlu memuat tulisan.
+Logo: kantong uang berwarna hijau dengan tanda dolar kuning, bergaya halftone, di atas latar biru tua `#21527A`.
+
+- Satu berkas untuk semua: `apps/client/public/logo.svg` (kanvas persegi penuh tanpa sudut membulat; pembulatan dilakukan aplikasi lewat CSS).
+- Berkasnya sudah dioptimalkan (sekitar 330 KB, dari 740 KB) supaya ringan dipakai sebagai favicon dan di header. Bila logo diganti lagi dari Inkscape, rapikan dulu: `npx svgo --precision=2 -i logo-baru.svg -o apps/client/public/logo.svg`.
+- Di header, logo dipasang berdampingan dengan teks "GoSave" (font Hanken Grotesk, tebal) lewat `LogoGoSave.vue`, jadi logo tidak perlu memuat tulisan. Komponen ini dipakai di semua layar, termasuk splashscreen.
 - Android, PWA, dan Electron butuh PNG. Semuanya dibuat otomatis dari `logo.svg` oleh `npm run icons` (dan oleh CI saat rilis), jadi tidak ada berkas logo kedua yang dirawat manual.
+  - `icon-192.png` dan `icon-512.png`: logo penuh (ikon biasa dan apple-touch-icon).
+  - `icon-maskable-512.png`: logo diperkecil ke zona aman 78% dan dikelilingi warna latar, supaya tidak terpotong saat sistem membulatkan ikon.
+  - Android adaptif: lapisan depan memakai 62% di tengah di atas lapisan belakang `#21527A`. Kalau warna latar logo diganti, ubah `LATAR_LOGO` di `scripts/make-icons.mjs`.
 
 ## Warna
 
@@ -51,13 +54,34 @@ Aturan:
 
 ## Huruf
 
-**Nunito**, satu keluarga saja. Judul memakai bobot 700 sampai 800, isi 400 sampai 500. Karena Mode Demo harus jalan tanpa internet, font dipasang lewat paket `@fontsource-variable/nunito`, bukan Google Fonts.
+Gaya **Swiss editorial**: grotesk bersih, judul besar dan rapat, label kecil monospasi. Font dipasang lewat paket npm (bukan Google Fonts) supaya Mode Demo tetap jalan offline.
+
+- **Hanken Grotesk** (`@fontsource-variable/hanken-grotesk`): teks dan judul. Judul bobot 800 dengan `tracking` rapat (`.judul-besar`, `-0.045em`, tinggi baris 0,92).
+- **JetBrains Mono** (`@fontsource-variable/jetbrains-mono`): label kecil `.label` (huruf kapital, 11 px, renggang), indeks bernomor (01, 02, 03), tanggal, dan `.angka`.
+- Kalimat di antarmuka tetap sentence case. Huruf kapital hanya muncul lewat gaya `.label` dan `.lencana`, bukan di teks sumber.
 
 ## Bentuk
 
-- Kartu: `rounded-kartu` (20px), bayangan `shadow-kartu`.
-- Tombol dan input: `rounded-kontrol` (12px).
-- Ikon sederhana dengan garis tebal dan ujung membulat, senada dengan panah di logo.
+- Sudut **tajam** (radius 0) dan **tanpa bayangan lembut**. Kedalaman datang dari garis dan blok warna solid.
+- Kartu: `.kartu` (garis 1 px warna `tinta`). Kepala bagian: garis tebal 3 px di atas (`.bagian`). Kelompok utama (hero, struk): garis 3 px.
+- Tombol: blok warna solid, bingkai 2 px. Hover membalik ke `tinta`. Tekan menggeser 1 px.
+- Bayangan hanya satu: bayangan keras `shadow-angkat` (6 px, warna `tinta`) untuk benda yang melayang (panel notifikasi, struk, tombol Catat transaksi).
+- Tata letak berbasis grid: poster dua kolom (blok biru + panel krem berisi foto halftone) di halaman awal, login, dan splash.
+- Ikon memakai koleksi Hugeicons animasi dari Animate UI (garis, ujung membulat). Pemakaian lewat `<Ikon nama="..." />`; daftar nama ada di `config/ikon.ts`, berkas ikonnya di `components/animate-ui/icons/hugeicons/`.
+
+## Splashscreen
+
+Tampil setiap aplikasi atau situs dibuka (`SplashScreen.vue`, dipasang di `App.vue`): "GoSave, let's save!" bertingkat tiga baris, foto halftone di panel krem, garis kemajuan kuning. Ketuk, Enter, Spasi, atau Esc untuk melewati; otomatis selesai sekitar 2,7 detik (1,2 detik bila `prefers-reduced-motion`).
+
+## Pusat notifikasi
+
+Semua pemberitahuan berkumpul di satu kotak masuk yang dibuka dari ikon lonceng di header tiap peran, bukan lagi banner di atas halaman.
+
+- Store: `stores/notifikasi.ts`. Panel: `components/notifikasi/PusatNotifikasi.vue` (lembar dari bawah di HP, kotak di bawah lonceng pada layar lebar). Toast sesaat: `TumpukanToast.vue`.
+- Jenis: **pengumuman** (dari Admin), **transaksi** (dicatat petugas atau perangkat lain; tidak untuk Tamu), **target** (50, 75, 100 persen), **sistem** (versi baru, siap offline, Mode Demo).
+- Disimpan di perangkat per mode dan peran, disegarkan tiap menit dan saat aplikasi dibuka lagi. Id yang tetap mencegah duplikat.
+- Banner pengumuman di dashboard dan bilah kuning Mode Demo dihapus. Mode Demo kini ditandai tag "Demo" di header.
+- Kejadian dari dalam aplikasi: `notif.catat({...})`.
 
 ## Gaya bahasa
 
@@ -72,7 +96,7 @@ Aturan:
 Foto di aplikasi memakai efek halftone (titik-titik), bukan ilustrasi. Satu foto menghasilkan tiga gambar, satu per warna peran.
 
 - Taruh foto asli di `fotos/` (jpg, png, atau webp), lebar minimal 1200 px, subjek jelas, latar polos terang (atau PNG dengan latar dihapus).
-- Jalankan `npm run halftone`. Hasilnya `apps/client/public/halftone/<nama>-tamu.webp`, `-petugas.webp`, dan `-admin.webp` (latar transparan, titik berwarna peran).
+- Jalankan `npm run halftone -- --warna=peran` (tanpa `--warna=peran` hasilnya satu berkas hitam). Hasilnya `apps/client/public/halftone/<nama>-tamu.webp`, `-petugas.webp`, dan `-admin.webp` (latar transparan, titik berwarna peran).
 - Pengaturan titik (`--sel`, `--kontras`) dan pengaturan per foto (`fotos/halftone.json`) dijelaskan di kepala `scripts/make-halftone.mjs`.
 - Dipakai lewat komponen `<HalftoneImg nama="hero-tamu" alt="..." />`. Peran diambil dari sesi. Selama berkasnya belum ada, yang tampil pola titik CSS sebagai pengganti.
 - Foto orang: pastikan ada izin pemakaian, terutama untuk siswa.
@@ -97,5 +121,6 @@ pengguna yang memilih `prefers-reduced-motion`.
 - Isi masuk saat di-scroll: `<Muncul :tunda="80">`. Beri `tunda` bertambah per item supaya daftar muncul bergiliran.
 - Angka uang naik dari nol: `<AngkaNaik :nilai="saldo" />`.
 - Momen berhasil (transaksi tersimpan, lencana baru): `<Konfeti ref="konfeti" />` lalu `konfeti.tembak()`.
+- Ikon bergerak saat tombol atau tautan yang memuatnya disorot (hover atau fokus keyboard). Ikon judul kartu bergerak sekali saat pertama terlihat (`saat-terlihat`). Pilihan (dropdown) memakai Select dari Animate UI lewat `<Pilihan>`.
 - Tombol menekan sedikit saat diklik (`active:scale-[0.97]`), kartu terangkat saat disentuh (`.kartu-angkat`).
 - Gerak hias yang berulang (`animate-melayang`, `animate-denyut`) hanya untuk satu atau dua elemen per layar.

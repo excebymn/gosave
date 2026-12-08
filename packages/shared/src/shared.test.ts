@@ -20,6 +20,21 @@ import {
   validasiPenarikan,
   type Aksi,
   aktivitasTerbaru,
+  aktivitasPetugas,
+  arusHarian,
+  arusMingguan,
+  bandingkanPeriode,
+  geserHari,
+  keCsv,
+  nasabahPasif,
+  penabungTeratas,
+  persenUbah,
+  rupiahRingkas,
+  batasBulat,
+  pengumumanInputSchema,
+  progresTargetAdmin,
+  selCsv,
+  targetInputSchema,
   cariNasabah,
   hapusDigit,
   nasabahSering,
@@ -196,9 +211,13 @@ describe('tabel hak akses lengkap', () => {
     'pengguna.kelola': { admin: Y, petugas: T, tamu: T },
     'transaksi_ditolak.tinjau': { admin: Y, petugas: T, tamu: T },
     'demo.kelola': { admin: Y, petugas: T, tamu: T },
+    'pengumuman.kelola': { admin: Y, petugas: T, tamu: T },
+    'target.kelola': { admin: Y, petugas: T, tamu: T },
+    'log.lihat': { admin: Y, petugas: T, tamu: T },
+    'data.ekspor': { admin: Y, petugas: T, tamu: T },
   }
 
-  it('cocok dengan tabel di rencana untuk semua 30 kombinasi', () => {
+  it('cocok dengan tabel di rencana untuk semua 42 kombinasi', () => {
     for (const [aksi, perPeran] of Object.entries(harapan) as Array<[Aksi, Record<Peran, boolean>]>) {
       for (const [peran, boleh] of Object.entries(perPeran) as Array<[Peran, boolean]>) {
         expect(can(peran, aksi), `${peran} / ${aksi}`).toBe(boleh)
@@ -526,5 +545,143 @@ describe('logika tampilan Petugas', () => {
     expect(tambahNominal('999999999', 1000)).toBe('999999999')
     expect(nominalDariDigit('')).toBe(0)
     expect(nominalDariDigit('15000')).toBe(15000)
+  })
+})
+
+describe('Admin: tanggal dan arus kas', () => {
+  const tx = (tanggal: string, jenis: 'Setor' | 'Tarik', nominal: number, petugas = 'Bu Rina') => ({
+    jenis_transaksi: jenis,
+    nominal,
+    tanggal,
+    petugas,
+  })
+
+  it('geserHari melewati batas bulan dan tahun', () => {
+    expect(geserHari('2026-03-01', -1)).toBe('2026-02-28')
+    expect(geserHari('2026-12-31', 1)).toBe('2027-01-01')
+    expect(geserHari('2028-03-01', -1)).toBe('2028-02-29')
+  })
+
+  it('arusHarian mengisi hari kosong dan urut dari yang terlama', () => {
+    const hasil = arusHarian([tx('2026-12-05', 'Setor', 5000), tx('2026-12-05', 'Tarik', 2000)], '2026-12-06', 3)
+    expect(hasil.map((h) => h.mulai)).toEqual(['2026-12-04', '2026-12-05', '2026-12-06'])
+    expect(hasil[1]).toMatchObject({ setor: 5000, tarik: 2000, bersih: 3000 })
+    expect(hasil[0]).toMatchObject({ setor: 0, tarik: 0, bersih: 0 })
+  })
+
+  it('arusMingguan: blok terakhir berakhir hari ini dan tidak ada transaksi yang terhitung dua kali', () => {
+    const data = [tx('2026-12-06', 'Setor', 100), tx('2026-11-30', 'Setor', 10), tx('2026-11-29', 'Setor', 1)]
+    const hasil = arusMingguan(data, '2026-12-06', 2)
+    expect(hasil[1]).toMatchObject({ mulai: '2026-11-30', akhir: '2026-12-06', setor: 110 })
+    expect(hasil[0]).toMatchObject({ akhir: '2026-11-29', setor: 1 })
+  })
+
+  it('persenUbah: nol sebagai dasar tidak dibagi, dan arah tetap benar untuk dasar negatif', () => {
+    expect(persenUbah(150, 100)).toBe(50)
+    expect(persenUbah(50, 100)).toBe(-50)
+    expect(persenUbah(10, 0)).toBeNull()
+    expect(persenUbah(-50, -100)).toBe(50)
+  })
+
+  it('bandingkanPeriode membandingkan 7 hari terakhir dengan 7 hari sebelumnya', () => {
+    const data = [tx('2026-12-06', 'Setor', 300), tx('2026-11-29', 'Setor', 100), tx('2026-11-29', 'Tarik', 50)]
+    const b = bandingkanPeriode(data, '2026-12-06', 7)
+    expect(b.sekarang).toMatchObject({ setor: 300, tarik: 0, bersih: 300, jumlah: 1 })
+    expect(b.sebelumnya).toMatchObject({ setor: 100, tarik: 50, bersih: 50, jumlah: 2 })
+    expect(b.delta.setor).toBe(200)
+    expect(b.delta.tarik).toBe(-100)
+    expect(b.delta.bersih).toBe(500)
+    expect(bandingkanPeriode([], '2026-12-06').delta.setor).toBeNull()
+  })
+
+  it('aktivitasPetugas mengelompokkan per nama dan mengurutkan dari yang terbanyak', () => {
+    const data = [
+      tx('2026-12-06', 'Setor', 100, 'Pak Dedi'),
+      tx('2026-12-05', 'Setor', 100, 'Bu Rina'),
+      tx('2026-12-04', 'Tarik', 30, 'Bu Rina'),
+      tx('2026-01-01', 'Setor', 999, 'Lama'),
+    ]
+    const hasil = aktivitasPetugas(data, '2026-12-06', 30)
+    expect(hasil.map((h) => h.petugas)).toEqual(['Bu Rina', 'Pak Dedi'])
+    expect(hasil[0]).toMatchObject({ jumlah: 2, setor: 100, tarik: 30, terakhir: '2026-12-05' })
+  })
+})
+
+describe('Admin: nasabah dan target', () => {
+  const nas = (id: string, nama: string, status: 'aktif' | 'nonaktif' = 'aktif') => ({ id, nama_siswa: nama, kelas: '5A', status })
+
+  it('nasabahPasif: hanya yang aktif dan sunyi, yang belum pernah menabung di akhir', () => {
+    const hasil = nasabahPasif(
+      [nas('a', 'Ani'), nas('b', 'Budi'), nas('c', 'Citra'), nas('d', 'Dodi', 'nonaktif'), nas('e', 'Eka')],
+      [
+        { id_nasabah: 'a', tanggal: '2026-12-05' }, // baru menabung: bukan pasif
+        { id_nasabah: 'b', tanggal: '2026-10-01' },
+        { id_nasabah: 'c', tanggal: '2026-11-01' },
+        { id_nasabah: 'd', tanggal: '2026-01-01' }, // nonaktif: diabaikan
+      ],
+      '2026-12-06',
+      30,
+    )
+    expect(hasil.map((h) => h.id)).toEqual(['b', 'c', 'e'])
+    expect(hasil[0]!.hariSunyi).toBe(66)
+    expect(hasil[2]!.terakhir).toBeNull()
+  })
+
+  it('penabungTeratas memakai nama lengkap dan melewati saldo nol serta nasabah nonaktif', () => {
+    const t = (id: string, jenis: 'Setor' | 'Tarik', nominal: number) => ({ id_nasabah: id, jenis_transaksi: jenis, nominal })
+    const hasil = penabungTeratas(
+      [nas('a', 'Ani Lestari'), nas('b', 'Budi'), nas('c', 'Citra', 'nonaktif')],
+      [t('a', 'Setor', 500), t('b', 'Setor', 100), t('b', 'Tarik', 100), t('c', 'Setor', 9999)],
+    )
+    expect(hasil).toEqual([{ id: 'a', nama: 'Ani Lestari', kelas: '5A', saldo: 500 }])
+  })
+
+  it('progresTarget: dibulatkan ke bawah, dibatasi 100, dan tahu kapan terlambat', () => {
+    expect(progresTargetAdmin(999, 1000, null, '2026-12-06')).toMatchObject({ persen: 99, tercapai: false, sisa: 1, hariSisa: null })
+    expect(progresTargetAdmin(2000, 1000, null, '2026-12-06')).toMatchObject({ persen: 100, tercapai: true, sisa: 0 })
+    expect(progresTargetAdmin(-5, 1000, '2026-12-10', '2026-12-06')).toMatchObject({ persen: 0, hariSisa: 4, terlambat: false })
+    expect(progresTargetAdmin(100, 1000, '2026-12-01', '2026-12-06')).toMatchObject({ hariSisa: -5, terlambat: true })
+    expect(progresTargetAdmin(1000, 1000, '2026-12-01', '2026-12-06').terlambat).toBe(false)
+  })
+
+  it('skema pengumuman dan target menolak isian yang salah', () => {
+    expect(() => parseOrThrow(pengumumanInputSchema, { judul: ' ', isi: 'x' })).toThrow(GoSaveError)
+    expect(() => parseOrThrow(pengumumanInputSchema, { judul: 'a', isi: 'x'.repeat(501) })).toThrow(GoSaveError)
+    expect(() => parseOrThrow(targetInputSchema, { nama: 'T', nominal: 0 })).toThrow(GoSaveError)
+    expect(() => parseOrThrow(targetInputSchema, { nama: 'T', nominal: 100, tenggat: '2026-02-30' })).toThrow(GoSaveError)
+    expect(parseOrThrow(targetInputSchema, { nama: ' Tur ', nominal: 100 }).nama).toBe('Tur')
+  })
+})
+
+describe('Admin: CSV', () => {
+  it('sel yang bisa dibaca sebagai rumus diberi petik, angka tidak diubah', () => {
+    expect(selCsv('=HYPERLINK("x")')).toBe(`"'=HYPERLINK(""x"")"`)
+    expect(selCsv('+62812')).toBe("'+62812")
+    expect(selCsv('-1')).toBe("'-1")
+    expect(selCsv('@a')).toBe("'@a")
+    expect(selCsv(-500)).toBe('-500')
+    expect(selCsv(null)).toBe('')
+  })
+
+  it('koma, kutip, dan baris baru dibungkus; baris dipisah CRLF', () => {
+    const csv = keCsv([{ n: 'Budi, S.', k: 'Dia "bilang" ya\nok' }], [
+      { judul: 'Nama', nilai: (b) => b.n },
+      { judul: 'Catatan', nilai: (b) => b.k },
+    ])
+    expect(csv).toBe('Nama,Catatan\r\n"Budi, S.","Dia ""bilang"" ya\nok"\r\n')
+  })
+})
+
+describe('Admin: label sumbu', () => {
+  it('rupiahRingkas dan batasBulat', () => {
+    expect(rupiahRingkas(0)).toBe('Rp0')
+    expect(rupiahRingkas(1500)).toBe('Rp1,5 rb')
+    expect(rupiahRingkas(2_000_000)).toBe('Rp2 jt')
+    expect(rupiahRingkas(-25000)).toBe('-Rp25 rb')
+    expect(batasBulat(0)).toBe(1000)
+    expect(batasBulat(1)).toBe(1)
+    expect(batasBulat(37000)).toBe(50000)
+    expect(batasBulat(50000)).toBe(50000)
+    expect(batasBulat(50001)).toBe(100000)
   })
 })

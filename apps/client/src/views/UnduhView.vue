@@ -94,12 +94,12 @@ onMounted(async () => {
       <li
         v-for="p in daftar"
         :key="p.id"
-        class="flex flex-col gap-3 rounded-kartu bg-permukaan p-5 shadow-kartu"
+        class="flex flex-col gap-3 rounded-kartu bg-permukaan p-5 border border-tinta"
         :class="platform === p.id ? 'ring-2 ring-biru-500' : ''"
       >
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-lg font-extrabold">{{ p.nama }}</h2>
-          <span v-if="platform === p.id" class="rounded-full bg-biru-100 px-2 py-0.5 text-xs font-bold text-biru-700">
+          <span v-if="platform === p.id" class="rounded-none bg-biru-100 px-2 py-0.5 text-xs font-bold text-biru-700">
             Cocok untuk perangkatmu
           </span>
         </div>

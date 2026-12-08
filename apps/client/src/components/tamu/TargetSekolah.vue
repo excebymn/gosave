@@ -27,7 +27,7 @@ onBeforeUnmount(() => clearTimeout(timer))
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h2 id="judul-target" class="flex items-center gap-2 text-lg font-extrabold">
-          <Ikon nama="bendera" class="text-peran-600" />
+          <Ikon nama="bendera" class="text-peran-600" saat-terlihat />
           {{ nama }}
         </h2>
         <p class="mt-1 text-redup">
@@ -42,7 +42,7 @@ onBeforeUnmount(() => clearTimeout(timer))
     </div>
 
     <div
-      class="mt-5 h-5 overflow-hidden rounded-full bg-peran-100"
+      class="mt-5 h-5 overflow-hidden border border-tinta bg-peran-100"
       role="progressbar"
       aria-label="Kemajuan menuju target"
       :aria-valuenow="progres.persen"
@@ -50,10 +50,9 @@ onBeforeUnmount(() => clearTimeout(timer))
       aria-valuemax="100"
     >
       <div
-        class="relative h-full rounded-full bg-peran-600 transition-[width] duration-[1400ms] ease-out"
+        class="relative h-full rounded-none bg-peran-600 transition-[width] duration-[1400ms] ease-out"
         :style="{ width: lebar + '%' }"
       >
-        <span class="absolute inset-y-0 right-0 w-10 rounded-full bg-white/25 blur-sm"></span>
       </div>
     </div>
     <p class="mt-2 flex justify-between text-sm font-bold">

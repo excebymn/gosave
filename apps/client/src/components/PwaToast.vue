@@ -9,7 +9,7 @@ const ditunda = ref(false) // "Nanti" menyembunyikan pemberitahuan sampai aplika
   <div
     v-if="adaPembaruan && !ditunda"
     role="status"
-    class="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md flex-wrap items-center justify-between gap-3 rounded-kartu bg-tinta px-4 py-3 text-white shadow-kartu"
+    class="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md flex-wrap items-center justify-between gap-3 border-2 border-tinta bg-tinta px-4 py-3 text-white shadow-[4px_4px_0_0_var(--color-koin-400)]"
   >
     <p class="text-sm font-bold">Versi baru GoSave tersedia. Selesaikan dulu yang sedang diisi, lalu muat ulang.</p>
     <div class="flex gap-2">
@@ -23,7 +23,7 @@ const ditunda = ref(false) // "Nanti" menyembunyikan pemberitahuan sampai aplika
   <div
     v-else-if="siapOffline"
     role="status"
-    class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-kartu bg-tinta px-4 py-3 text-sm font-bold text-white shadow-kartu"
+    class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md border-2 border-tinta bg-tinta px-4 py-3 text-sm font-bold text-white shadow-[4px_4px_0_0_var(--color-koin-400)]"
   >
     GoSave siap dipakai tanpa internet.
   </div>

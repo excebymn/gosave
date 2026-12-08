@@ -3,15 +3,29 @@ import { computed, ref, watch, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import { temaPeran, type Peran } from '@gosave/shared'
 import CangkangPeran from './components/cangkang/CangkangPeran.vue'
-import DemoBanner from './components/DemoBanner.vue'
 import HalamanView from './components/HalamanView.vue'
 import PwaToast from './components/PwaToast.vue'
+import PusatNotifikasi from './components/notifikasi/PusatNotifikasi.vue'
+import TumpukanToast from './components/notifikasi/TumpukanToast.vue'
+import SplashScreen from './components/SplashScreen.vue'
+import { useNotifikasi } from './stores/notifikasi'
 import { useSesi } from './stores/sesi'
 
-const WARNA_AWAL = '#2F6BFF' // sama dengan <meta name="theme-color"> di index.html
+const WARNA_AWAL = '#1F52E0' // sama dengan <meta name="theme-color"> di index.html
 
 const route = useRoute()
 const sesi = useSesi()
+const notif = useNotifikasi()
+
+// Splashscreen tampil setiap aplikasi atau situs dibuka (setiap pemuatan halaman)
+const splash = ref(true)
+
+// Pusat notifikasi hidup selama ada peran aktif, dan dibersihkan saat keluar
+watch(
+  () => sesi.peran,
+  (p) => (p ? notif.mulai(p) : notif.berhenti()),
+  { immediate: true },
+)
 
 // Saat keluar, peran dikosongkan sebelum router sempat pindah ke halaman awal. Kerangka dan warna peran
 // terakhir dipertahankan selama itu, supaya layar tidak berkedip ke tampilan tanpa kerangka.
@@ -43,10 +57,17 @@ watchEffect(() => {
 </script>
 
 <template>
-  <DemoBanner v-if="sesi.mode === 'demo'" />
   <CangkangPeran v-if="route.meta.perluPeran === true && peranTampil" :peran="peranTampil">
     <HalamanView />
   </CangkangPeran>
   <HalamanView v-else />
-  <PwaToast />
+  <!-- Tanpa peran (halaman awal, login) belum ada pusat notifikasi, jadi kabar aplikasi tampil lewat PwaToast -->
+  <PwaToast v-if="!sesi.peran" />
+  <template v-else>
+    <PusatNotifikasi />
+    <TumpukanToast />
+  </template>
+  <Transition name="splash-keluar">
+    <SplashScreen v-if="splash" @selesai="splash = false" />
+  </Transition>
 </template>

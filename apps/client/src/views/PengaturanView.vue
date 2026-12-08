@@ -125,7 +125,7 @@ onMounted(() => {
   <div class="flex flex-col gap-5">
     <h1 class="text-2xl font-extrabold">Pengaturan</h1>
 
-    <section class="rounded-kartu bg-permukaan p-5 shadow-kartu">
+    <section class="rounded-kartu bg-permukaan p-5 border border-tinta">
       <h2 class="text-lg font-extrabold">{{ sesi.mode === 'online' ? 'Akun' : 'Peran' }}</h2>
       <p class="mt-1 text-redup">
         <template v-if="sesi.mode === 'online' && sesi.peran !== 'tamu'">
@@ -142,7 +142,7 @@ onMounted(() => {
       </button>
     </section>
 
-    <section class="rounded-kartu bg-permukaan p-5 shadow-kartu">
+    <section class="rounded-kartu bg-permukaan p-5 border border-tinta">
       <h2 class="text-lg font-extrabold">Mode</h2>
       <p v-if="sesi.mode === 'online'" class="mt-1 text-redup">
         Sekarang memakai <strong class="text-tinta">Mode Online</strong>: data tersimpan di server dan dipakai bersama
@@ -164,7 +164,7 @@ onMounted(() => {
     <p v-if="pesan" role="status" class="rounded-kontrol bg-setor-50 px-4 py-3 font-bold text-setor-700">{{ pesan }}</p>
     <p v-if="galat" role="alert" class="rounded-kontrol bg-galat-50 px-4 py-3 text-galat-700">{{ galat }}</p>
 
-    <section v-if="sesi.boleh('demo.kelola')" class="flex flex-col gap-6 rounded-kartu bg-permukaan p-5 shadow-kartu">
+    <section v-if="sesi.boleh('demo.kelola')" class="flex flex-col gap-6 rounded-kartu bg-permukaan p-5 border border-tinta">
       <div>
         <h2 class="text-lg font-extrabold">Data demo</h2>
         <p class="mt-1 text-redup">
@@ -249,7 +249,7 @@ onMounted(() => {
       Data Mode Online tersimpan di server. Cadangan dan pengelolaan akun dilakukan lewat dashboard Supabase.
     </p>
 
-    <section v-if="bisaDipasang" class="rounded-kartu bg-permukaan p-5 shadow-kartu">
+    <section v-if="bisaDipasang" class="rounded-kartu bg-permukaan p-5 border border-tinta">
       <h2 class="text-lg font-extrabold">Pasang aplikasi</h2>
       <p class="mt-1 text-redup">Pasang GoSave di perangkat ini agar terbuka seperti aplikasi biasa dan bisa dipakai offline.</p>
       <button type="button" class="tombol tombol-utama mt-3" @click="pasangAplikasi">Pasang GoSave</button>

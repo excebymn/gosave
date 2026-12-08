@@ -1,5 +1,5 @@
 -- Uji otomatis untuk hak akses dan aturan bisnis di database.
--- Jalankan SETELAH 0001, 0002, dan pengguna.sql (butuh minimal satu admin).
+-- Jalankan SETELAH 0001, 0002, 0003, dan pengguna.sql (butuh minimal satu admin).
 --
 -- CARA PAKAI
 --   1. Buka SQL Editor, buat query baru, tempel ISI BERKAS INI SELURUHNYA (dari baris pertama sampai terakhir).
@@ -186,6 +186,94 @@ begin
     insert into public.transaksi_tabungan (id_nasabah, jenis_transaksi, nominal, tanggal, petugas)
     values (nas_id, 'Setor', 2000, current_date, 'x');
     hasil := array_append(hasil, 'OK 18: petugas bisa menambah nasabah dan mencatat transaksi');
+
+    -- ===== Fitur Admin (0003_fitur_admin.sql) =====
+    -- Masih sebagai petugas
+    select count(*) into n from public.log_aktivitas;
+    if n <> 0 then
+      raise exception 'GAGAL 19: petugas bisa membaca log aktivitas';
+    end if;
+
+    begin
+      insert into public.pengumuman (judul, isi) values ('Palsu', 'Petugas tidak boleh');
+      raise exception 'GAGAL 20: petugas bisa menambah pengumuman';
+    exception when insufficient_privilege then
+      hasil := array_append(hasil, 'OK 19-20: petugas tidak bisa membaca log dan tidak bisa menambah pengumuman');
+    end;
+
+    begin
+      insert into public.target_tabungan (nama, nominal) values ('Palsu', 1000);
+      raise exception 'GAGAL 21: petugas bisa menambah target';
+    exception when insufficient_privilege then
+      hasil := array_append(hasil, 'OK 21: petugas tidak bisa menambah target');
+    end;
+
+    -- Admin (peran dikembalikan dulu: uji 17 menurunkannya jadi petugas; dibatalkan juga di akhir)
+    reset role;
+    update public.profiles set peran = 'admin' where id = admin_id;
+    perform set_config('request.jwt.claims', json_build_object('sub', admin_id, 'role', 'authenticated')::text, true);
+    set local role authenticated;
+
+    insert into public.pengumuman (judul, isi) values ('Aktif', 'Tampil untuk tamu');
+    insert into public.pengumuman (judul, isi, tampil_sampai) values ('Kedaluwarsa', 'Tidak tampil', current_date - 1);
+    insert into public.pengumuman (judul, isi, aktif) values ('Dimatikan', 'Tidak tampil', false);
+    insert into public.target_tabungan (nama, nominal) values ('Target Sekolah', 50000000);
+    hasil := array_append(hasil, 'OK 22: admin menambah pengumuman dan target sekolah');
+
+    begin
+      insert into public.target_tabungan (nama, nominal) values ('Target Kedua', 1);
+      raise exception 'GAGAL 23: target sekolah bisa lebih dari satu';
+    exception when unique_violation then
+      hasil := array_append(hasil, 'OK 23: target sekolah hanya boleh satu');
+    end;
+
+    select count(*) into n from public.log_aktivitas where nama_pengguna = nama_adm and objek in ('transaksi', 'nasabah', 'pengumuman', 'target');
+    if n < 4 then
+      raise exception 'GAGAL 24: log aktivitas tidak tercatat otomatis (hanya % baris)', n;
+    end if;
+    hasil := array_append(hasil, 'OK 24: log aktivitas tercatat otomatis atas nama pengguna');
+
+    begin
+      update public.log_aktivitas set rincian = 'dipalsukan';
+      raise exception 'GAGAL 25: log bisa diubah';
+    exception when insufficient_privilege then null;
+    end;
+    begin
+      delete from public.log_aktivitas;
+      raise exception 'GAGAL 26: log bisa dihapus';
+    exception when insufficient_privilege then null;
+    end;
+    begin
+      insert into public.log_aktivitas (nama_pengguna, aksi, objek) values ('Palsu', 'x', 'x');
+      raise exception 'GAGAL 27: log bisa ditulis langsung dari klien';
+    exception when insufficient_privilege then
+      hasil := array_append(hasil, 'OK 25-27: log tidak bisa diubah, dihapus, atau ditulis langsung (bahkan oleh admin)');
+    end;
+
+    -- Tamu
+    reset role;
+    set local role anon;
+
+    begin
+      perform 1 from public.pengumuman limit 1;
+      raise exception 'GAGAL 28: tamu bisa membaca tabel pengumuman';
+    exception when insufficient_privilege then null;
+    end;
+    begin
+      perform 1 from public.log_aktivitas limit 1;
+      raise exception 'GAGAL 29: tamu bisa membaca log';
+    exception when insufficient_privilege then null;
+    end;
+
+    select count(*) into n from public.v_pengumuman_publik;
+    if n <> 1 then
+      raise exception 'GAGAL 30: tampilan pengumuman publik memuat % baris, seharusnya 1 (yang aktif dan belum kedaluwarsa)', n;
+    end if;
+    select count(*) into n from public.v_target_sekolah where nominal = 50000000;
+    if n <> 1 then
+      raise exception 'GAGAL 31: target sekolah tidak terbaca tamu';
+    end if;
+    hasil := array_append(hasil, 'OK 28-31: tamu hanya melihat pengumuman yang tayang dan target sekolah, bukan tabel/log');
 
     reset role;
     hasil := array_append(hasil, 'SEMUA PEMERIKSAAN LOLOS. Semua data uji sudah dibatalkan.');

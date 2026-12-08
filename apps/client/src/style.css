@@ -5,62 +5,104 @@
   html {
     background-color: var(--color-latar);
     color: var(--color-tinta);
+    font-family: var(--font-sans);
+    font-feature-settings: 'ss01', 'cv11';
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Perpindahan warna saat peran berganti terasa halus, bukan melompat */
   body {
     min-height: 100dvh;
   }
 
+  /* Judul rapat dan tegas, ciri editorial Swiss */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.025em;
+  }
+
+  ::selection {
+    background: var(--color-koin-400);
+    color: var(--color-tinta);
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-peran-500);
+    outline: 3px solid var(--color-koin-500);
     outline-offset: 2px;
+  }
+
+  /* Kolom grid tanpa kelas grid-cols-* bawaannya "auto", yang tidak mau lebih sempit dari isinya.
+     Satu grafik atau tabel lebar lalu mendorong seluruh halaman melebar dan muncul gulir samping.
+     Dengan minmax(0, 1fr), kolom boleh menyempit dan isinya yang menyesuaikan.
+     Kelas grid-cols-* (termasuk sm:, md:, lg:) tetap menang karena berada di layer utilities. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @layer components {
+  /* ---------- Tipografi editorial ---------- */
+
+  /* Label kecil monospasi: indeks, keterangan, penanda bagian. Teks isinya tetap kalimat biasa di sumbernya. */
+  .label {
+    @apply font-mono text-[11px] leading-none font-medium tracking-[0.08em] text-redup uppercase;
+  }
+  /* Judul layar besar */
+  .judul-besar {
+    @apply font-extrabold tracking-[-0.045em];
+    line-height: 0.92;
+  }
+  /* Kepala bagian: garis tebal di atas, nomor mono, judul */
+  .bagian {
+    @apply flex items-baseline justify-between gap-3 border-t-[3px] border-tinta pt-2;
+  }
+  .angka {
+    @apply font-mono tracking-tight tabular-nums;
+  }
+
+  /* ---------- Kontrol ---------- */
   .input {
-    @apply w-full rounded-kontrol border border-garis bg-permukaan px-3 py-2 text-tinta transition-shadow placeholder:text-redup focus:border-peran-400 focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--peran-300)_35%,transparent)] focus:outline-none;
+    @apply w-full border border-tinta bg-permukaan px-3 py-2.5 text-tinta transition-colors placeholder:text-redup focus:border-peran-600 focus:bg-peran-50 focus:outline-2 focus:outline-offset-0 focus:outline-peran-600;
   }
 
   .tombol {
-    @apply inline-flex items-center justify-center rounded-kontrol px-4 py-2 font-bold transition-all duration-150 active:scale-[0.97] disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex items-center justify-center gap-2 border-2 border-transparent px-4 py-2.5 leading-tight font-bold transition-colors duration-150 active:translate-x-px active:translate-y-px disabled:opacity-50 disabled:active:translate-x-0 disabled:active:translate-y-0;
   }
   .tombol-kecil {
-    @apply px-3 py-1 text-sm;
+    @apply px-3 py-1.5 text-sm;
   }
   .tombol-utama {
-    @apply bg-peran-600 text-white shadow-sm hover:bg-peran-700 hover:shadow-md;
+    @apply border-peran-600 bg-peran-600 text-white hover:border-tinta hover:bg-tinta;
   }
   .tombol-sekunder {
-    @apply border border-garis bg-permukaan text-tinta hover:border-peran-300 hover:bg-peran-50;
+    @apply border-tinta bg-transparent text-tinta hover:bg-tinta hover:text-white;
   }
   .tombol-koin {
-    @apply bg-koin-400 text-tinta shadow-sm hover:bg-koin-500;
+    @apply border-tinta bg-koin-400 text-tinta hover:bg-tinta hover:text-koin-400;
   }
   /* Konfirmasi hapus ("Yakin?"). Bukan merah, supaya tidak tertukar dengan identitas admin atau makna Tarik */
   .tombol-bahaya {
-    @apply bg-tinta text-white ring-2 ring-tarik-500 ring-offset-2 ring-offset-latar hover:bg-black;
+    @apply border-tarik-500 bg-tinta text-white hover:bg-black;
   }
 
-  /* Kartu */
+  /* ---------- Permukaan ---------- */
   .kartu {
-    @apply rounded-kartu bg-permukaan p-5 shadow-kartu;
+    @apply border border-tinta bg-permukaan p-5;
   }
+  /* Disentuh: kartu bergeser dan meninggalkan bayangan solid */
   .kartu-angkat {
-    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-angkat;
+    @apply transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_var(--color-tinta)];
   }
 
-  /* Lencana kecil (chip) */
+  /* Penanda kecil (tag) */
   .lencana {
-    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-bold;
+    @apply inline-flex items-center gap-1.5 px-2 py-1 font-mono text-[11px] leading-none font-semibold tracking-[0.04em] uppercase;
   }
 
-  /* Kerangka pemuatan: kotak abu yang berkilau pelan */
+  /* Kerangka pemuatan */
   .rangka {
-    @apply animate-kilau rounded-kontrol bg-[linear-gradient(90deg,var(--color-garis)_25%,var(--color-latar)_50%,var(--color-garis)_75%)] bg-[length:200%_100%];
+    @apply animate-kilau bg-[linear-gradient(90deg,var(--color-garis)_25%,var(--color-latar)_50%,var(--color-garis)_75%)] bg-[length:200%_100%];
   }
 }
 
@@ -201,6 +243,47 @@
   background-position: 0 0, 7px 7px;
   mask-image: radial-gradient(ellipse at 70% 35%, #000 10%, transparent 70%);
 }
+
+/* Foto halftone biru dijadikan putih untuk dipasang di atas blok warna gelap */
+.halftone-putih {
+  filter: brightness(0) invert(1);
+}
+
+/* ---------- Splash ---------- */
+@keyframes naik-teks {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
+}
+@keyframes isi-garis {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes masuk-foto {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+.splash-keluar-enter-active { transition: none; }
+.splash-keluar-leave-active { transition: clip-path 0.55s cubic-bezier(0.7, 0, 0.2, 1); }
+.splash-keluar-leave-from { clip-path: inset(0 0 0 0); }
+.splash-keluar-leave-to { clip-path: inset(0 0 100% 0); }
+
+/* ---------- Pusat notifikasi ---------- */
+.panel-notif-enter-active,
+.panel-notif-leave-active { transition: opacity 0.18s ease; }
+.panel-notif-enter-active .panel-notif,
+.panel-notif-leave-active .panel-notif { transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.panel-notif-enter-from,
+.panel-notif-leave-to { opacity: 0; }
+.panel-notif-enter-from .panel-notif,
+.panel-notif-leave-to .panel-notif { transform: translateY(16px); }
+@media (min-width: 768px) {
+  .panel-notif-enter-from .panel-notif,
+  .panel-notif-leave-to .panel-notif { transform: translateY(-8px); }
+}
+.toast-enter-active,
+.toast-leave-active { transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.toast-enter-from,
+.toast-leave-to { opacity: 0; transform: translateY(12px); }
 
 @media (prefers-reduced-motion: reduce) {
   *,

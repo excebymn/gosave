@@ -17,7 +17,7 @@ const jumlah = computed(() => {
 <template>
   <section aria-labelledby="judul-lencana">
     <h2 id="judul-lencana" class="flex items-center gap-2 text-lg font-extrabold">
-      <Ikon nama="bintang" class="text-peran-600" />
+      <Ikon nama="bintang" class="text-peran-600" saat-terlihat />
       Lencana yang bisa kamu kumpulkan
     </h2>
     <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -25,7 +25,7 @@ const jumlah = computed(() => {
         <Muncul :tunda="i * 70" class="h-full">
           <div class="kartu kartu-angkat group h-full p-4!">
             <span
-              class="grid h-12 w-12 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-110"
+              class="grid h-12 w-12 place-items-center rounded-none transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-110"
               :class="TAMPIL_LENCANA[id].latar"
             >
               <Ikon :nama="TAMPIL_LENCANA[id].ikon" :ukuran="24" />

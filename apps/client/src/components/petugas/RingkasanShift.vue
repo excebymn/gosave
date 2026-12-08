@@ -18,13 +18,13 @@ const r = computed(() =>
   <section aria-labelledby="judul-shift">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h2 id="judul-shift" class="text-lg font-extrabold">Hari ini</h2>
-      <div role="group" aria-label="Cakupan ringkasan" class="inline-flex rounded-full bg-peran-100 p-1 text-sm font-bold">
+      <div role="group" aria-label="Cakupan ringkasan" class="inline-flex rounded-none bg-peran-100 p-1 text-sm font-bold">
         <button
           v-for="c in ([['semua', 'Semua petugas'], ['saya', 'Hanya saya']] as const)"
           :key="c[0]"
           type="button"
           :aria-pressed="cakupan === c[0]"
-          class="rounded-full px-3.5 py-1 transition-all duration-200"
+          class="rounded-none px-3.5 py-1 transition-all duration-200"
           :class="cakupan === c[0] ? 'bg-permukaan text-peran-700 shadow-sm' : 'text-redup hover:text-peran-700'"
           @click="cakupan = c[0]"
         >
@@ -47,7 +47,7 @@ const r = computed(() =>
         </div>
       </Muncul>
       <Muncul :tunda="160" class="h-full">
-        <div class="rounded-kartu bg-peran-800 p-5 text-white shadow-kartu h-full">
+        <div class="rounded-kartu bg-peran-800 p-5 text-white border border-tinta h-full">
           <p class="flex items-center gap-1.5 text-sm text-peran-100"><Ikon nama="transaksi" :ukuran="16" />Transaksi</p>
           <p class="mt-1 text-2xl font-extrabold"><AngkaNaik :nilai="r.jumlah" :format="(n) => String(n)" :durasi="600" /></p>
         </div>

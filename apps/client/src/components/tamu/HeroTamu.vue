@@ -9,48 +9,35 @@ defineEmits<{ simulasi: [] }>()
 </script>
 
 <template>
-  <section class="relative overflow-hidden rounded-[28px] bg-peran-100 px-6 py-8 sm:px-10 sm:py-10" aria-labelledby="judul-hero">
-    <span aria-hidden="true" class="absolute -top-6 -right-6 h-32 w-32 rounded-full bg-koin-400/40"></span>
-    <span aria-hidden="true" class="absolute bottom-6 left-[44%] hidden h-5 w-5 rounded-full bg-peran-400 animate-melayang md:block"></span>
+  <section class="grid overflow-hidden border-[3px] border-tinta bg-peran-100 md:grid-cols-[1.35fr_1fr]" aria-labelledby="judul-hero">
+    <div class="flex flex-col p-6 sm:p-9">
+      <p class="label text-peran-800">{{ brand.tagline }} · Tabungan teman-teman sekolah</p>
+      <h1 id="judul-hero" class="sr-only">Tabungan teman-teman sekolah</h1>
+      <p class="judul-besar mt-6 text-[clamp(3.2rem,11vw,7rem)] text-peran-800 tabular-nums">
+        <AngkaNaik :nilai="total" :durasi="1400" />
+      </p>
+      <p class="mt-3 text-lg text-peran-900/80">terkumpul dari {{ penabung }} penabung</p>
 
-    <div class="relative grid items-center gap-6 md:grid-cols-[1.25fr_1fr]">
-      <div>
-        <p class="lencana bg-permukaan text-peran-700">
-          <Ikon nama="bintang" :ukuran="16" />
-          {{ brand.tagline }}
-        </p>
-        <h1 id="judul-hero" class="mt-4 text-2xl font-extrabold text-peran-900 sm:text-3xl">Tabungan teman-teman sekolah</h1>
-        <p class="mt-3 text-5xl leading-none font-extrabold text-peran-700 sm:text-6xl">
-          <AngkaNaik :nilai="total" :durasi="1400" />
-        </p>
-        <p class="mt-2 text-redup">terkumpul dari {{ penabung }} penabung</p>
+      <dl class="mt-7 grid grid-cols-2 border-t-[3px] border-tinta text-peran-900">
+        <div class="border-r border-tinta/30 py-3 pr-3">
+          <dt class="label text-peran-800">Penabung aktif</dt>
+          <dd class="mt-1.5 text-3xl font-extrabold tracking-[-0.04em] tabular-nums">{{ penabung }}</dd>
+        </div>
+        <div class="py-3 pl-4">
+          <dt class="label text-peran-800">Setoran pekan ini</dt>
+          <dd class="mt-1.5 text-3xl font-extrabold tracking-[-0.04em] tabular-nums">{{ pekanIni }}</dd>
+        </div>
+      </dl>
 
-        <ul class="mt-4 flex flex-wrap gap-2 text-sm font-bold">
-          <li class="lencana bg-permukaan text-peran-800">
-            <Ikon nama="nasabah" :ukuran="16" />
-            {{ penabung }} penabung aktif
-          </li>
-          <li class="lencana bg-permukaan text-peran-800">
-            <Ikon nama="panahAtas" :ukuran="16" />
-            {{ pekanIni }} setoran pekan ini
-          </li>
-        </ul>
+      <button type="button" class="tombol tombol-utama mt-6 self-start" @click="$emit('simulasi')">
+        Hitung tabunganmu
+        <Ikon nama="panahBawah" :ukuran="18" />
+      </button>
+    </div>
 
-        <button type="button" class="tombol tombol-utama mt-6 gap-2" @click="$emit('simulasi')">
-          Hitung tabunganmu
-          <Ikon nama="panahBawah" :ukuran="18" />
-        </button>
-      </div>
-
-      <div class="relative mx-auto w-full max-w-[18rem] md:max-w-none">
-        <HalftoneImg nama="hero-tamu" class="aspect-square w-full" />
-        <span
-          aria-hidden="true"
-          class="absolute top-2 left-2 grid h-12 w-12 place-items-center rounded-full bg-koin-400 text-tinta shadow-angkat animate-melayang"
-        >
-          <Ikon nama="koin" :ukuran="26" />
-        </span>
-      </div>
+    <div class="relative min-h-64 overflow-hidden bg-latar">
+      <p class="label absolute top-4 left-4 z-10 bg-koin-400 px-2 py-1 text-tinta">Nabung jadi gampang</p>
+      <HalftoneImg nama="hero-tamu" class="pointer-events-none absolute right-0 bottom-0 h-[110%] w-[110%] max-w-none translate-x-[5%]" />
     </div>
   </section>
 </template>

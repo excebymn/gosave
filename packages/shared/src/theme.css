@@ -71,13 +71,19 @@
   --color-latar: #FBF7F1;
   --color-permukaan: #FFFFFF;
 
-  --font-sans: "Nunito Variable", Nunito, system-ui, sans-serif;
+  /* Swiss editorial: grotesk untuk teks, mono untuk angka dan label kecil */
+  --font-sans: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
 
-  --radius-kartu: 20px;
-  --radius-kontrol: 12px;
+  /* Sudut tajam dan tanpa bayangan lembut: kedalaman datang dari garis dan blok warna solid */
+  --radius-kartu: 0px;
+  --radius-kontrol: 0px;
+  --radius-2xl: 0px;
+  --radius-xl: 0px;
+  --radius-lg: 0px;
 
-  --shadow-kartu: 0 1px 2px rgb(60 40 20 / 0.05), 0 8px 24px rgb(60 40 20 / 0.07);
-  --shadow-angkat: 0 2px 4px rgb(60 40 20 / 0.06), 0 16px 36px rgb(60 40 20 / 0.12);
+  --shadow-kartu: none;
+  --shadow-angkat: 6px 6px 0 0 var(--color-tinta);
 
   --animate-melayang: melayang 6s ease-in-out infinite;
   --animate-denyut: denyut 2.4s ease-in-out infinite;

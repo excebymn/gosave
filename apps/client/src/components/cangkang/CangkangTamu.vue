@@ -3,11 +3,12 @@ import { useRoute, useRouter } from 'vue-router'
 import { PERAN_INFO } from '@gosave/shared'
 import Ikon from '../Ikon.vue'
 import LogoGoSave from '../LogoGoSave.vue'
+import TombolLonceng from '../notifikasi/TombolLonceng.vue'
 import { MENU, menuAktif } from '../../config/menu'
 import { useSesi } from '../../stores/sesi'
 
-// Tamu: suasana etalase yang ringan. Latar biru muda dengan gelembung melayang, menu berupa pil melayang
-// di bawah (HP) atau di bawah header (desktop).
+// Tamu: etalase terbuka. Bilah atas bergaris tebal dengan menu bernomor di layar lebar,
+// dan bilah tab solid di bawah untuk HP.
 const router = useRouter()
 const route = useRoute()
 const sesi = useSesi()
@@ -21,62 +22,55 @@ async function gantiPeran() {
 </script>
 
 <template>
-  <div class="relative min-h-dvh overflow-x-clip">
-    <!-- Latar: wash biru muda dan gelembung lembut -->
-    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-80 bg-linear-to-b from-peran-100 to-transparent">
-      <span class="absolute -top-10 right-[8%] h-44 w-44 rounded-full bg-peran-200/70 blur-2xl animate-melayang"></span>
-      <span class="absolute top-24 left-[6%] h-28 w-28 rounded-full bg-koin-400/30 blur-2xl animate-melayang [animation-delay:-2s]"></span>
-      <span class="absolute top-40 right-[35%] h-20 w-20 rounded-full bg-peran-300/40 blur-xl animate-melayang [animation-delay:-4s]"></span>
-    </div>
-
-    <div class="mx-auto flex max-w-5xl flex-col gap-6 px-5 pt-6 pb-32 md:pb-12">
-      <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+  <div class="min-h-dvh">
+    <header class="sticky top-0 z-30 border-b-[3px] border-tinta bg-latar">
+      <div class="mx-auto flex max-w-6xl items-center gap-3 px-5 py-3">
         <LogoGoSave />
-        <div class="flex items-center gap-2 text-sm">
-          <span class="inline-flex items-center gap-1.5 rounded-full bg-permukaan/80 px-3 py-1.5 font-bold text-peran-700 shadow-kartu backdrop-blur">
-            <Ikon nama="bintang" :ukuran="16" />
+
+        <!-- Menu desktop -->
+        <nav aria-label="Menu utama" class="mx-6 hidden flex-1 md:block">
+          <ul class="flex gap-1">
+            <li v-for="(m, i) in MENU.tamu" :key="m.nama">
+              <RouterLink
+                :to="{ name: m.nama }"
+                class="flex items-baseline gap-2 px-3 py-2 font-bold whitespace-nowrap transition-colors"
+                :class="aktif(m.nama) ? 'bg-peran-600 text-white' : 'hover:bg-peran-100'"
+                :aria-current="aktif(m.nama) ? 'page' : undefined"
+              >
+                <span class="font-mono text-[11px] font-medium opacity-70">0{{ i + 1 }}</span>
+                {{ m.label }}
+              </RouterLink>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="ml-auto flex items-center gap-2 md:ml-0">
+          <span v-if="sesi.mode === 'demo'" class="lencana hidden bg-koin-400 text-tinta sm:inline-flex" title="Data hanya ada di perangkat ini">Demo</span>
+          <span class="lencana hidden bg-peran-600 text-white sm:inline-flex">
             {{ PERAN_INFO.tamu.label }}<template v-if="sesi.mode === 'online'"> · Online</template>
           </span>
-          <button type="button" class="tombol tombol-kecil tombol-sekunder gap-1.5" @click="gantiPeran">
+          <TombolLonceng />
+          <button type="button" class="tombol tombol-kecil tombol-sekunder h-10" @click="gantiPeran">
             <Ikon nama="keluar" :ukuran="16" />
-            {{ sesi.mode === 'online' ? 'Keluar' : 'Ganti peran' }}
+            <span class="hidden sm:inline">{{ sesi.mode === 'online' ? 'Keluar' : 'Ganti peran' }}</span>
+            <span class="sm:hidden">{{ sesi.mode === 'online' ? 'Keluar' : 'Ganti' }}</span>
           </button>
         </div>
-      </header>
+      </div>
+    </header>
 
-      <!-- Menu desktop -->
-      <nav aria-label="Menu utama" class="hidden md:block">
-        <ul class="inline-flex gap-1 rounded-full bg-permukaan p-1.5 shadow-kartu">
-          <li v-for="m in MENU.tamu" :key="m.nama">
-            <RouterLink
-              :to="{ name: m.nama }"
-              class="inline-flex items-center gap-2 rounded-full px-4 py-2 font-bold whitespace-nowrap transition-all duration-200"
-              :class="aktif(m.nama) ? 'bg-peran-600 text-white shadow-md' : 'text-redup hover:bg-peran-50 hover:text-peran-700'"
-              :aria-current="aktif(m.nama) ? 'page' : undefined"
-            >
-              <Ikon :nama="m.ikon" :ukuran="18" />
-              {{ m.label }}
-            </RouterLink>
-          </li>
-        </ul>
-      </nav>
+    <main class="mx-auto max-w-6xl px-5 pt-6 pb-28 md:pb-14">
+      <slot />
+    </main>
 
-      <main>
-        <slot />
-      </main>
-    </div>
-
-    <!-- Menu HP: pil melayang -->
-    <nav
-      aria-label="Menu utama"
-      class="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-sm md:hidden"
-    >
-      <ul class="grid grid-cols-4 rounded-full bg-permukaan/95 p-1.5 shadow-angkat backdrop-blur">
+    <!-- Menu HP: tab solid di bawah -->
+    <nav aria-label="Menu utama" class="fixed inset-x-0 bottom-0 z-40 border-t-[3px] border-tinta bg-latar pb-[env(safe-area-inset-bottom)] md:hidden">
+      <ul class="grid grid-cols-4">
         <li v-for="m in MENU.tamu" :key="m.nama">
           <RouterLink
             :to="{ name: m.nama }"
-            class="flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-bold transition-all duration-200"
-            :class="aktif(m.nama) ? 'bg-peran-600 text-white' : 'text-redup active:scale-95'"
+            class="flex flex-col items-center gap-1 border-r border-tinta/20 py-2.5 text-[11px] font-bold transition-colors last:border-r-0"
+            :class="aktif(m.nama) ? 'bg-peran-600 text-white' : 'text-tinta active:bg-peran-100'"
             :aria-current="aktif(m.nama) ? 'page' : undefined"
           >
             <Ikon :nama="m.ikon" :ukuran="20" />

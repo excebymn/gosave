@@ -100,5 +100,5 @@ defineExpose({ tembak })
 </script>
 
 <template>
-  <canvas ref="kanvas" aria-hidden="true" class="pointer-events-none fixed inset-0 z-[60] h-dvh w-screen"></canvas>
+  <canvas ref="kanvas" aria-hidden="true" class="pointer-events-none fixed inset-0 z-[60] h-full w-full"></canvas>
 </template>

@@ -83,16 +83,21 @@ function mulai(id: string) {
 
     <template v-else>
       <Muncul>
-        <section class="flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-peran-100 px-6 py-5">
-          <div>
-            <p class="text-sm font-bold text-peran-700">{{ tanggalPanjang }}</p>
-            <h1 class="text-2xl font-extrabold text-peran-900">{{ sapaan }}!</h1>
-            <p class="text-redup">Siap mencatat tabungan hari ini?</p>
+        <section class="grid overflow-hidden border-[3px] border-tinta bg-peran-100 md:grid-cols-[1.5fr_1fr]">
+          <div class="flex flex-col justify-between gap-8 p-6 sm:p-8">
+            <p class="label text-peran-800">{{ tanggalPanjang }}</p>
+            <div>
+              <h1 class="judul-besar text-[clamp(3rem,9vw,6rem)] text-peran-900">{{ sapaan }}!</h1>
+              <p class="mt-3 text-lg text-peran-900/80">Siap mencatat tabungan hari ini?</p>
+              <RouterLink :to="{ name: 'transaksi' }" class="tombol tombol-utama mt-6 h-14 px-6 text-base">
+                <Ikon nama="tambah" :ukuran="20" :tebal="2.8" />
+                Catat transaksi
+              </RouterLink>
+            </div>
           </div>
-          <RouterLink :to="{ name: 'transaksi' }" class="tombol tombol-utama h-12 gap-2 px-6 text-base">
-            <Ikon nama="tambah" :ukuran="20" :tebal="2.8" />
-            Catat transaksi
-          </RouterLink>
+          <div class="relative hidden min-h-56 overflow-hidden bg-latar md:block">
+            <HalftoneImg nama="unduh" class="pointer-events-none absolute right-0 bottom-0 h-[118%] w-[118%] max-w-none translate-x-[8%]" />
+          </div>
         </section>
       </Muncul>
 
@@ -102,7 +107,7 @@ function mulai(id: string) {
         <Muncul>
           <section class="kartu" aria-labelledby="judul-cari">
             <h2 id="judul-cari" class="flex items-center gap-2 text-lg font-extrabold">
-              <Ikon nama="cari" class="text-peran-600" />
+              <Ikon nama="cari" class="text-peran-600" saat-terlihat />
               Cari nasabah
             </h2>
             <p class="mb-3 text-sm text-redup">Pilih nasabah untuk langsung mencatat setor atau tarik.</p>
@@ -114,7 +119,7 @@ function mulai(id: string) {
           <section class="kartu" aria-labelledby="judul-terakhir">
             <div class="flex items-center justify-between gap-3">
               <h2 id="judul-terakhir" class="flex items-center gap-2 text-lg font-extrabold">
-                <Ikon nama="daftar" class="text-peran-600" />
+                <Ikon nama="daftar" class="text-peran-600" saat-terlihat />
                 {{ judulTerakhir }}
               </h2>
               <RouterLink :to="{ name: 'transaksi' }" class="text-sm font-bold text-peran-700 hover:underline">Lihat semua</RouterLink>
@@ -125,7 +130,7 @@ function mulai(id: string) {
               <li v-for="(t, i) in terakhir" :key="t.id">
                 <Muncul :tunda="i * 50" class="flex items-center gap-3 border-t border-garis py-3 first:border-t-0">
                   <span
-                    class="grid h-10 w-10 shrink-0 place-items-center rounded-full"
+                    class="grid h-10 w-10 shrink-0 place-items-center"
                     :class="t.jenis_transaksi === 'Setor' ? 'bg-setor-50 text-setor-700' : 'bg-tarik-50 text-tarik-700'"
                   >
                     <Ikon :nama="t.jenis_transaksi === 'Setor' ? 'panahAtas' : 'panahBawah'" :ukuran="18" :tebal="2.8" />

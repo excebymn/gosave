@@ -20,7 +20,16 @@ const DASAR: ItemMenu[] = [
 export const MENU: Record<Peran, ItemMenu[]> = {
   tamu: DASAR.map((m) => (m.nama === 'transaksi' ? { ...m, label: 'Riwayat' } : m)),
   petugas: DASAR,
-  admin: DASAR.map((m) => (m.nama === 'dashboard' ? { ...m, label: 'Dashboard' } : m)),
+  admin: [
+    { nama: 'dashboard', label: 'Dashboard', ikon: 'beranda' },
+    { nama: 'nasabah', label: 'Nasabah', ikon: 'nasabah' },
+    { nama: 'transaksi', label: 'Transaksi', ikon: 'transaksi' },
+    { nama: 'kelas', label: 'Kelas', ikon: 'kelas' },
+    { nama: 'target', label: 'Target', ikon: 'bendera' },
+    { nama: 'pengumuman', label: 'Pengumuman', ikon: 'lonceng' },
+    { nama: 'log', label: 'Log dan ekspor', ikon: 'daftar' },
+    { nama: 'pengaturan', label: 'Pengaturan', ikon: 'pengaturan' },
+  ],
 }
 
 /** Halaman anak (misalnya /nasabah/:id) tetap menyalakan menu induknya. */

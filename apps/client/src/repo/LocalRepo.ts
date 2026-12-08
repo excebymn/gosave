@@ -17,6 +17,7 @@ import {
 } from '@gosave/shared'
 import { db as dbBawaan, type GoSaveDb } from '../db'
 import type { BankRepo } from './BankRepo'
+import type { Pencatat } from './LocalFitur'
 
 const sekarang = () => new Date().toISOString()
 
@@ -29,7 +30,11 @@ const terlamaDulu = (a: Transaksi, b: Transaksi) =>
   a.tanggal.localeCompare(b.tanggal) || a.created_at.localeCompare(b.created_at)
 
 export class LocalRepo implements BankRepo {
-  constructor(private readonly db: GoSaveDb = dbBawaan) {}
+  /** `catat` (opsional) mengisi log aktivitas. Dipanggil SETELAH transaksi Dexie selesai, karena tabel log tidak ikut dalam lingkupnya. */
+  constructor(
+    private readonly db: GoSaveDb = dbBawaan,
+    private readonly catat?: Pencatat,
+  ) {}
 
   async listNasabah(q?: string): Promise<Nasabah[]> {
     const semua = await this.db.nasabah.toArray()
@@ -45,7 +50,7 @@ export class LocalRepo implements BankRepo {
   async saveNasabah(input: NasabahInput): Promise<Nasabah> {
     const data = parseOrThrow(nasabahInputSchema, input)
 
-    return this.db.transaction('rw', this.db.nasabah, async () => {
+    const { hasil, baru: dibuat, statusBerubah } = await this.db.transaction('rw', this.db.nasabah, async () => {
       const semua = await this.db.nasabah.toArray()
       const lama = data.id ? semua.find((n) => n.id === data.id) : undefined
       const noRekening =
@@ -66,7 +71,7 @@ export class LocalRepo implements BankRepo {
           updated_at: waktu,
         }
         await this.db.nasabah.put(diubah)
-        return diubah
+        return { hasil: diubah, baru: false, statusBerubah: lama.status !== diubah.status }
       }
 
       const baru: Nasabah = {
@@ -79,11 +84,15 @@ export class LocalRepo implements BankRepo {
         updated_at: waktu,
       }
       await this.db.nasabah.add(baru)
-      return baru
+      return { hasil: baru, baru: true, statusBerubah: false }
     })
+    const aksi = dibuat ? 'tambah' : statusBerubah ? (hasil.status === 'aktif' ? 'aktifkan' : 'nonaktifkan') : 'ubah'
+    await this.catat?.(aksi, 'nasabah', `${hasil.nama_siswa} (${hasil.kelas})`)
+    return hasil
   }
 
   async deleteNasabah(id: string): Promise<void> {
+    const lama = await this.db.nasabah.get(id)
     await this.db.transaction('rw', this.db.nasabah, this.db.transaksi_tabungan, async () => {
       const jumlah = await this.db.transaksi_tabungan.where('id_nasabah').equals(id).count()
       if (jumlah > 0) {
@@ -94,6 +103,7 @@ export class LocalRepo implements BankRepo {
       }
       await this.db.nasabah.delete(id)
     })
+    if (lama) await this.catat?.('hapus', 'nasabah', `${lama.nama_siswa} (${lama.kelas})`)
   }
 
   async listTransaksi(filter: FilterTransaksi): Promise<Transaksi[]> {
@@ -109,7 +119,7 @@ export class LocalRepo implements BankRepo {
   async addTransaksi(input: TransaksiInput): Promise<Transaksi> {
     const data = parseOrThrow(transaksiInputSchema, input)
 
-    return this.db.transaction('rw', this.db.nasabah, this.db.transaksi_tabungan, async () => {
+    const { baru, nama } = await this.db.transaction('rw', this.db.nasabah, this.db.transaksi_tabungan, async () => {
       const nasabah = await this.db.nasabah.get(data.id_nasabah)
       if (!nasabah) throw new GoSaveError('nasabah_tidak_ada', 'Nasabah tidak ditemukan.')
       if (nasabah.status !== 'aktif') {
@@ -134,8 +144,10 @@ export class LocalRepo implements BankRepo {
         created_at: sekarang(),
       }
       await this.db.transaksi_tabungan.add(baru)
-      return baru
+      return { baru, nama: nasabah.nama_siswa }
     })
+    await this.catat?.(baru.jenis_transaksi.toLowerCase(), 'transaksi', `Rp${baru.nominal} - ${nama}`)
+    return baru
   }
 
   async mutasi(idNasabah: string): Promise<Transaksi[]> {

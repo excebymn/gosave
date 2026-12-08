@@ -14,6 +14,7 @@ import {
   type Nasabah,
   type Transaksi,
 } from '@gosave/shared'
+import Pilihan, { type OpsiPilihan } from '../components/Pilihan.vue'
 import FormInputCepat from '../components/petugas/FormInputCepat.vue'
 import { getRepo } from '../repo'
 import { useSesi } from '../stores/sesi'
@@ -37,6 +38,15 @@ const nasabahAwal = typeof route.query.nasabah === 'string' ? route.query.nasaba
 // Filter riwayat
 const filterJenis = ref<'' | JenisTransaksi>('')
 const filterNasabah = ref('')
+const opsiJenis: OpsiPilihan[] = [
+  { nilai: '', label: 'Semua jenis' },
+  { nilai: 'Setor', label: 'Setor' },
+  { nilai: 'Tarik', label: 'Tarik' },
+]
+const opsiNasabah = computed<OpsiPilihan[]>(() => [
+  { nilai: '', label: 'Semua nasabah' },
+  ...semuaNasabah.value.map((n) => ({ nilai: n.id, label: `${n.nama_siswa} (${n.kelas})` })),
+])
 const dari = ref('')
 const sampai = ref('')
 let urutanRiwayat = 0
@@ -110,7 +120,7 @@ onMounted(muat)
       Peran Tamu hanya bisa melihat riwayat. Ganti peran untuk mencatat transaksi.
     </p>
 
-    <section class="rounded-kartu bg-permukaan p-5 shadow-kartu">
+    <section class="rounded-kartu bg-permukaan p-5 border border-tinta">
       <h2 class="text-lg font-extrabold">Riwayat</h2>
 
       <p v-if="galatDaftar" role="alert" class="mt-3 rounded-kontrol bg-galat-50 px-4 py-3 text-galat-700">
@@ -120,18 +130,11 @@ onMounted(muat)
       <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div class="flex flex-col gap-1">
           <label for="f-jenis" class="text-sm font-bold">Jenis</label>
-          <select id="f-jenis" v-model="filterJenis" class="input">
-            <option value="">Semua jenis</option>
-            <option value="Setor">Setor</option>
-            <option value="Tarik">Tarik</option>
-          </select>
+          <Pilihan id="f-jenis" v-model="filterJenis" :opsi="opsiJenis" />
         </div>
         <div class="flex flex-col gap-1">
           <label for="f-nasabah" class="text-sm font-bold">Nasabah</label>
-          <select id="f-nasabah" v-model="filterNasabah" class="input">
-            <option value="">Semua nasabah</option>
-            <option v-for="n in semuaNasabah" :key="n.id" :value="n.id">{{ n.nama_siswa }} ({{ n.kelas }})</option>
-          </select>
+          <Pilihan id="f-nasabah" v-model="filterNasabah" :opsi="opsiNasabah" />
         </div>
         <div class="flex flex-col gap-1">
           <label for="f-dari" class="text-sm font-bold">Dari tanggal</label>
@@ -198,7 +201,7 @@ onMounted(muat)
               </td>
               <td class="py-2 pr-4">
                 <span
-                  class="rounded-full px-2 py-0.5 font-bold"
+                  class="rounded-none px-2 py-0.5 font-bold"
                   :class="t.jenis_transaksi === 'Setor' ? 'bg-setor-50 text-setor-700' : 'bg-tarik-50 text-tarik-700'"
                 >
                   {{ t.jenis_transaksi }}

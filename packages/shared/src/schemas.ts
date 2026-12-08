@@ -39,6 +39,22 @@ export const transaksiInputSchema = z.object({
   keterangan: z.string().trim().max(500, 'Keterangan maksimal 500 karakter.').nullish(),
 })
 
+export const pengumumanInputSchema = z.object({
+  id: z.string().uuid().optional(),
+  judul: z.string().trim().min(1, 'Judul wajib diisi.').max(120, 'Judul maksimal 120 karakter.'),
+  isi: z.string().trim().min(1, 'Isi wajib diisi.').max(500, 'Isi maksimal 500 karakter.'),
+  tampil_sampai: tanggal.nullish(),
+  aktif: z.boolean().optional(),
+})
+
+export const targetInputSchema = z.object({
+  id: z.string().uuid().optional(),
+  id_nasabah: z.string().uuid().nullish(),
+  nama: z.string().trim().min(1, 'Nama target wajib diisi.').max(100, 'Nama target maksimal 100 karakter.'),
+  nominal: z.number().int('Nominal harus bilangan bulat.').positive(copy.nominalInvalid).max(9_000_000_000_000, 'Nominal terlalu besar.'),
+  tenggat: tanggal.nullish(),
+})
+
 /** Validasi dengan pesan Indonesia. Galat pertama dijadikan GoSaveError('validasi'). */
 export function parseOrThrow<T extends z.ZodType>(schema: T, data: unknown): z.output<T> {
   const hasil = schema.safeParse(data)

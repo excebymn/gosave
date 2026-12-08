@@ -9,6 +9,7 @@ import {
   type Transaksi,
 } from '@gosave/shared'
 import { db as dbBawaan, type GoSaveDb } from '../db'
+import { LocalFitur } from './LocalFitur'
 import { LocalRepo } from './LocalRepo'
 
 export interface JumlahData {
@@ -22,9 +23,12 @@ export async function hitungData(db: GoSaveDb = dbBawaan): Promise<JumlahData> {
 }
 
 export async function resetDemo(db: GoSaveDb = dbBawaan): Promise<void> {
-  await db.transaction('rw', db.nasabah, db.transaksi_tabungan, async () => {
+  await db.transaction('rw', db.nasabah, db.transaksi_tabungan, db.pengumuman, db.target_tabungan, db.log_aktivitas, async () => {
     await db.nasabah.clear()
     await db.transaksi_tabungan.clear()
+    await db.pengumuman.clear()
+    await db.target_tabungan.clear()
+    await db.log_aktivitas.clear()
   })
 }
 
@@ -119,6 +123,12 @@ export async function isiDataContoh(db: GoSaveDb = dbBawaan, sekarang: Date = ne
     }
   }
 
+  // Contoh fitur Admin supaya dasbor tidak kosong. Tanpa pencatat, jadi log tidak dipenuhi data contoh.
+  const fitur = new LocalFitur(db)
+  await fitur.simpanTarget({ nama: 'Study tour kelas 6', nominal: 5_000_000, tenggat: tanggalLokal(new Date(sekarang.getTime() + 90 * 86_400_000)) })
+  await fitur.simpanPengumuman({ judul: 'Hari menabung tiap Jumat', isi: 'Bawa tabunganmu ke pos GoSave sebelum istirahat pertama. Petugas siap melayani.' })
+  await fitur.simpanPengumuman({ judul: 'Lomba kelas penabung teladan', isi: 'Kelas dengan rata-rata saldo tertinggi bulan ini mendapat piala bergilir.', tampil_sampai: tanggalLokal(new Date(sekarang.getTime() + 30 * 86_400_000)) })
+
   return { nasabah: CONTOH.length, transaksi: jumlahTransaksi }
 }
 
@@ -130,7 +140,12 @@ export async function buatCadangan(db: GoSaveDb = dbBawaan): Promise<Cadangan> {
 /** Mengganti seluruh data dengan isi cadangan. Berkas diperiksa penuh sebelum apa pun dihapus. */
 export async function pulihkanCadangan(teks: string, db: GoSaveDb = dbBawaan): Promise<JumlahData> {
   const c = parseCadangan(teks)
-  await db.transaction('rw', db.nasabah, db.transaksi_tabungan, async () => {
+  // Cadangan hanya memuat nasabah dan transaksi. Target pribadi bisa menunjuk nasabah yang tidak ada lagi,
+  // jadi pengumuman, target, dan log ikut dikosongkan supaya tidak ada data yatim.
+  await db.transaction('rw', db.nasabah, db.transaksi_tabungan, db.pengumuman, db.target_tabungan, db.log_aktivitas, async () => {
+    await db.pengumuman.clear()
+    await db.target_tabungan.clear()
+    await db.log_aktivitas.clear()
     await db.nasabah.clear()
     await db.transaksi_tabungan.clear()
     await db.nasabah.bulkAdd(c.nasabah)

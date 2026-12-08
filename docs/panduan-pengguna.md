@@ -13,28 +13,6 @@ GoSave bisa dipakai di mana saja, dengan data dan tampilan yang sama:
 Halaman unduh juga menjelaskan peringatan yang mungkin muncul saat pertama kali membuka (misalnya peringatan Windows
 untuk aplikasi yang belum bertanda tangan). Itu normal untuk aplikasi sekolah.
 
-## Memasang di Android, khususnya Samsung
-
-GoSave belum ada di Play Store, jadi APK-nya dipasang manual. Ada dua jalan. Pilih yang lebih mudah:
-
-**Jalan 1: lewat browser (paling mudah, tanpa APK).** Buka alamat web GoSave di Chrome, buka menu titik tiga, lalu pilih
-**Instal aplikasi** atau **Tambahkan ke layar utama**. Hasilnya seperti aplikasi biasa dan tidak melewati pemeriksaan
-keamanan pemasangan APK. Catatan: data Mode Demo di jalan ini tersimpan di browser, terpisah dari versi APK.
-
-**Jalan 2: APK.**
-1. Unduh berkasnya dari halaman **Unduh aplikasinya**, lalu buka dari notifikasi unduhan atau aplikasi **Berkas Saya**.
-2. Bila diminta, izinkan **Pasang aplikasi tidak dikenal** untuk browser atau Berkas Saya.
-3. **Samsung**: bila pemasangan ditolak atau diblokir, matikan **Auto Blocker** di Pengaturan, **Keamanan dan privasi**,
-   **Auto Blocker**. Nyalakan lagi setelah selesai. Nama menu bisa sedikit berbeda di tiap versi One UI.
-4. Bila muncul peringatan **Play Protect**, pilih **Detail lainnya**, lalu **Tetap instal**.
-
-| Pesan di HP | Penyebab dan jalan keluar |
-|---|---|
-| Diblokir oleh Auto Blocker / pemasangan dari sumber tidak dikenal tidak diizinkan | Matikan Auto Blocker (langkah 3), dan izinkan aplikasi sumber unduhannya (langkah 2). |
-| Diblokir oleh Play Protect | Pilih Detail lainnya, lalu Tetap instal (langkah 4). |
-| Aplikasi tidak terpasang karena konflik dengan paket yang sudah ada | Versi lama punya tanda tangan berbeda. Cadangkan data Mode Demo (Pengaturan, Salin cadangan), hapus GoSave lama, lalu pasang lagi. Pemasangan berikutnya akan mulus bila kunci penandatangan sudah diatur (`docs/penandatanganan-android.md`). |
-| Aplikasi tidak terpasang / paket tidak valid | Unduhan terpotong. Unduh ulang dengan koneksi yang stabil. |
-
 ## Dua mode
 
 | | **Mode Online** | **Mode Demo** |
@@ -80,6 +58,16 @@ diubah statusnya menjadi **Nonaktif** (tidak bisa bertransaksi, tetapi riwayatny
 
 **Menghapus nasabah** (hanya Admin). Tekan **Hapus**, lalu **Yakin?**. Nasabah yang sudah punya transaksi tidak bisa
 dihapus. Gunakan status Nonaktif.
+
+## Fitur Admin
+
+Hanya Admin yang melihat menu ini. Di Mode Online, aturannya dijaga database, bukan hanya tampilan.
+
+- **Dashboard**: saldo seluruh sekolah, setoran dan penarikan 7 hari dibanding 7 hari sebelumnya, grafik arus kas (setor naik, tarik turun, ada tombol Tabel), kelas teratas, saldo terbesar, aktivitas petugas, dan nasabah yang lama tidak menabung.
+- **Kelas**: total dan rata-rata saldo tiap kelas, lengkap dengan daftar anggotanya.
+- **Target**: satu target untuk seluruh sekolah (tampil di beranda Tamu dengan hitung mundur) dan target pribadi per nasabah.
+- **Pengumuman**: tampil sebagai banner di beranda Tamu dan Petugas. Bisa diberi tanggal berakhir atau dimatikan.
+- **Log dan ekspor**: siapa mengubah apa dan kapan, serta unduhan CSV nasabah, transaksi, dan log. Log tidak bisa diubah atau dihapus.
 
 ## Kalau salah catat
 

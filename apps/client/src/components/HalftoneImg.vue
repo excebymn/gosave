@@ -22,7 +22,7 @@ watch(sumber, () => (gagal.value = false))
 </script>
 
 <template>
-  <div class="relative">
+  <div>
     <img
       v-if="!gagal"
       :src="sumber"
@@ -33,6 +33,6 @@ watch(sumber, () => (gagal.value = false))
       class="h-full w-full object-contain"
       @error="gagal = true"
     />
-    <div v-else class="halftone-kosong absolute inset-0" role="img" :aria-label="alt" :aria-hidden="alt ? undefined : 'true'"></div>
+    <div v-else class="halftone-kosong h-full min-h-24 w-full" role="img" :aria-label="alt" :aria-hidden="alt ? undefined : 'true'"></div>
   </div>
 </template>

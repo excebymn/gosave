@@ -11,6 +11,10 @@ export type Aksi =
   | 'pengguna.kelola'
   | 'transaksi_ditolak.tinjau'
   | 'demo.kelola' // isi contoh, reset, impor, dan ekspor data demo
+  | 'pengumuman.kelola'
+  | 'target.kelola'
+  | 'log.lihat'
+  | 'data.ekspor' // unduh CSV nasabah, transaksi, log
 
 const TAMU: Aksi[] = ['nasabah.lihat', 'transaksi.lihat']
 const PETUGAS: Aksi[] = [
@@ -20,7 +24,17 @@ const PETUGAS: Aksi[] = [
   'nasabah.ubah',
   'transaksi.input',
 ]
-const ADMIN: Aksi[] = [...PETUGAS, 'nasabah.hapus', 'pengguna.kelola', 'transaksi_ditolak.tinjau', 'demo.kelola']
+const ADMIN: Aksi[] = [
+  ...PETUGAS,
+  'nasabah.hapus',
+  'pengguna.kelola',
+  'transaksi_ditolak.tinjau',
+  'demo.kelola',
+  'pengumuman.kelola',
+  'target.kelola',
+  'log.lihat',
+  'data.ekspor',
+]
 
 const IZIN: Record<Peran, ReadonlySet<Aksi>> = {
   tamu: new Set(TAMU),

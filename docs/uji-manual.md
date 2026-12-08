@@ -80,13 +80,6 @@ Jalankan `npm run build && npm run preview -w @gosave/client`, atau uji di alama
 
 ## G. Android (APK)
 
-Pemasangan di Samsung punya langkah tambahan (Auto Blocker dan Play Protect), lihat `docs/panduan-pengguna.md`.
-Bila APK terlalu merepotkan, versi web yang dipasang lewat Chrome (**Instal aplikasi**) bisa dipakai untuk uji alur.
-
-- [ ] Pemasangan berhasil, dan catat langkah yang menghambat (Auto Blocker, Play Protect, atau konflik paket)
-- [ ] Ringkasan job `android` di Actions bertuliskan **"APK ditandatangani dengan kunci sendiri"** (lihat `docs/penandatanganan-android.md`)
-- [ ] Setelah kunci sendiri aktif: APK versi berikutnya terpasang **di atas** yang lama tanpa uninstall
-
 - [ ] APK terpasang dan ikon GoSave tampil
 - [ ] Banner tidak tertimpa status bar, tidak ada teks terpotong, dan semua tombol mudah ditekan
 - [ ] Ulangi alur B (singkat): tambah nasabah, setor, tarik melebihi saldo
@@ -95,14 +88,6 @@ Bila APK terlalu merepotkan, versi web yang dipasang lewat Chrome (**Instal apli
 - [ ] **Salin cadangan** berhasil dan isinya bisa ditempel. (**Unduh cadangan** di Android belum dijamin tersimpan: tercatat sebagai keterbatasan.)
 
 ## H. Desktop
-
-Windows dan macOS diuji otomatis di CI lewat **smoke test**: aplikasi hasil kemasan dijalankan di mesin Windows, macOS, dan
-Linux sungguhan, lalu diperiksa bahwa jendelanya tampil dan IndexedDB berfungsi. Cek di tab Actions (workflow Release,
-tombol **Run workflow** bisa dipakai kapan saja tanpa menerbitkan rilis) bahwa langkah **Uji jalan (smoke test)** hijau di
-tiga job itu. Smoke test **tidak** menguji installer Windows maupun peringatan SmartScreen dan Gatekeeper, jadi bila ada
-teman yang memakai Windows atau Mac, minta dia mencoba bagian di bawah.
-
-- [ ] Langkah **Uji jalan (smoke test)** hijau di job windows, linux, dan mac (mac boleh gagal tanpa menghentikan rilis)
 
 - [ ] Installer atau AppImage berjalan, dan jendelanya membuka GoSave
 - [ ] Linux: bila muncul galat FUSE, `--appimage-extract-and-run` atau memasang `fuse2` mengatasinya
@@ -121,6 +106,16 @@ teman yang memakai Windows atau Mac, minta dia mencoba bagian di bawah.
 - [ ] Berkas `.env.local` tidak ikut ter-commit: `git ls-files | grep -E "\.env($|\.local)"` tidak menampilkan apa pun
 - [ ] Vercel dan GitHub hanya berisi URL dan publishable/anon key (bukan secret key)
 - [ ] Putusan soal akses Tamu sudah diambil (dibiarkan terbuka, atau ditutup dengan `tutup-akses-tamu.sql`)
+
+## Fitur Admin (Tahap 4)
+
+- [ ] Masuk sebagai Admin: dashboard memuat, angka KPI dan grafik arus kas tampil, tombol Tabel menampilkan data yang sama
+- [ ] Kelas, Target, Pengumuman, dan Log dan ekspor bisa dibuka dari menu. Petugas dan Tamu tidak punya menu ini, dan membuka alamatnya langsung (`/log`) mengembalikan ke beranda
+- [ ] Buat pengumuman: banner muncul di beranda Tamu dan Petugas, dan hilang setelah dimatikan atau lewat tanggalnya
+- [ ] Atur target sekolah: tampil di beranda Tamu. Membuat target sekolah kedua ditolak
+- [ ] Tambah nasabah dan catat transaksi: muncul di Log atas nama yang benar
+- [ ] Ekspor CSV terbuka di Excel atau Sheets, nama berhuruf aksen terbaca, dan sel yang diawali = + - @ tidak menjadi rumus
+- [ ] Mode kurangi gerak (pengaturan sistem): angka dan batang grafik langsung tampil tanpa animasi
 
 ## Catatan hasil
 

@@ -61,10 +61,10 @@ const inisial = (n: Nasabah) => n.nama_siswa.trim().charAt(0).toUpperCase()
         <li v-for="n in seringTampil" :key="n.id" class="shrink-0">
           <button
             type="button"
-            class="flex items-center gap-2 rounded-full border border-garis bg-permukaan py-1.5 pr-4 pl-1.5 font-bold transition-all hover:border-peran-300 hover:bg-peran-50 active:scale-95"
+            class="flex items-center gap-2 rounded-none border border-tinta bg-permukaan py-1.5 pr-4 pl-1.5 font-bold transition-all hover:border-peran-300 hover:bg-peran-50 active:scale-95"
             @click="emit('pilih', n.id)"
           >
-            <span class="grid h-8 w-8 place-items-center rounded-full bg-peran-100 text-sm text-peran-700">{{ inisial(n) }}</span>
+            <span class="grid h-8 w-8 place-items-center rounded-none bg-peran-100 text-sm text-peran-700">{{ inisial(n) }}</span>
             {{ n.nama_siswa.split(' ')[0] }}
           </button>
         </li>
@@ -75,10 +75,10 @@ const inisial = (n: Nasabah) => n.nama_siswa.trim().charAt(0).toUpperCase()
       <li v-for="n in hasil" :key="n.id">
         <button
           type="button"
-          class="flex w-full items-center gap-3 rounded-kontrol border border-garis bg-permukaan p-3 text-left transition-all duration-150 hover:border-peran-300 hover:bg-peran-50 active:scale-[0.99]"
+          class="flex w-full items-center gap-3 rounded-kontrol border border-tinta bg-permukaan p-3 text-left transition-all duration-150 hover:border-peran-300 hover:bg-peran-50 active:scale-[0.99]"
           @click="emit('pilih', n.id)"
         >
-          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-peran-100 font-extrabold text-peran-700">{{ inisial(n) }}</span>
+          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-none bg-peran-100 font-extrabold text-peran-700">{{ inisial(n) }}</span>
           <span class="min-w-0 flex-1">
             <span class="block truncate font-bold">{{ n.nama_siswa }}</span>
             <span class="block truncate text-sm text-redup">Kelas {{ n.kelas }} · {{ n.no_rekening }}</span>

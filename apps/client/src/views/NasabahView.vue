@@ -9,6 +9,7 @@ import {
   type Nasabah,
   type StatusNasabah,
 } from '@gosave/shared'
+import Pilihan, { type OpsiPilihan } from '../components/Pilihan.vue'
 import { getRepo } from '../repo'
 import { useSesi } from '../stores/sesi'
 
@@ -29,6 +30,10 @@ const nama = ref('')
 const kelas = ref('')
 const noRekening = ref('')
 const status = ref<StatusNasabah>('aktif')
+const opsiStatus: OpsiPilihan[] = [
+  { nilai: 'aktif', label: 'Aktif' },
+  { nilai: 'nonaktif', label: 'Nonaktif' },
+]
 const galatForm = ref('')
 const menyimpan = ref(false)
 
@@ -154,7 +159,7 @@ onBeforeUnmount(() => {
 
     <form
       v-if="formTerbuka"
-      class="flex flex-col gap-4 rounded-kartu bg-permukaan p-5 shadow-kartu"
+      class="flex flex-col gap-4 rounded-kartu bg-permukaan p-5 border border-tinta"
       @submit.prevent="simpan"
     >
       <h2 class="text-lg font-extrabold">{{ idUbah ? 'Ubah nasabah' : copy.aksi.tambahNasabah }}</h2>
@@ -181,10 +186,7 @@ onBeforeUnmount(() => {
         </div>
         <div v-if="idUbah" class="flex flex-col gap-1">
           <label for="status" class="text-sm font-bold">Status</label>
-          <select id="status" v-model="status" class="input">
-            <option value="aktif">Aktif</option>
-            <option value="nonaktif">Nonaktif</option>
-          </select>
+          <Pilihan id="status" v-model="status" :opsi="opsiStatus" />
         </div>
       </div>
 
@@ -196,7 +198,7 @@ onBeforeUnmount(() => {
       </div>
     </form>
 
-    <section class="rounded-kartu bg-permukaan p-5 shadow-kartu">
+    <section class="rounded-kartu bg-permukaan p-5 border border-tinta">
       <label for="cari" class="sr-only">Cari nasabah</label>
       <input
         id="cari"
@@ -237,7 +239,7 @@ onBeforeUnmount(() => {
               <td class="py-2 pr-4">{{ n.kelas }}</td>
               <td class="py-2 pr-4">
                 <span
-                  class="rounded-full px-2 py-0.5 font-bold"
+                  class="rounded-none px-2 py-0.5 font-bold"
                   :class="n.status === 'aktif' ? 'bg-peran-50 text-peran-700' : 'bg-garis text-redup'"
                 >
                   {{ n.status === 'aktif' ? 'Aktif' : 'Nonaktif' }}

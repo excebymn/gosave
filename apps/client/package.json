@@ -14,13 +14,17 @@
     "cap:open": "cap open android"
   },
   "dependencies": {
+    "@animate-ui/vue": "^2.4.6",
     "@capacitor/android": "^8.0.0",
     "@capacitor/core": "^8.0.0",
-    "@fontsource-variable/nunito": "^5.2.0",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@gosave/shared": "*",
     "@supabase/supabase-js": "^2.110.0",
     "dexie": "^4.0.0",
+    "motion-v": "^2.13.0",
     "pinia": "^3.0.0",
+    "reka-ui": "^2.12.0",
     "vue": "^3.5.0",
     "vue-router": "^4.5.0"
   },

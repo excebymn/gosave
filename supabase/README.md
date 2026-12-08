@@ -17,12 +17,13 @@ Seluruh langkah dilakukan lewat dashboard Supabase di browser. Tidak ada yang pe
 
 ## 2. Buat tabel dan aturan akses
 
-Di dashboard buka **SQL Editor**, lalu jalankan dua berkas ini **berurutan** (tempel isinya, tekan Run):
+Di dashboard buka **SQL Editor**, lalu jalankan tiga berkas ini **berurutan** (tempel isinya, tekan Run):
 
 1. `0001_skema.sql`: tabel, penomoran rekening otomatis, dan penjaga aturan bisnis (saldo tidak boleh negatif, nasabah nonaktif tidak bisa bertransaksi).
 2. `0002_keamanan.sql`: hak akses per peran (RLS) dan tiga tampilan publik untuk tamu.
+3. `0003_fitur_admin.sql`: tabel pengumuman, target tabungan, dan log aktivitas (log terisi otomatis oleh database), plus dua tampilan publik untuk tamu (pengumuman yang tayang dan target sekolah). Sudah punya database dari tahap sebelumnya? Cukup jalankan berkas ini saja.
 
-Keduanya aman dijalankan ulang.
+Ketiganya aman dijalankan ulang.
 
 ## 3. Atur login
 

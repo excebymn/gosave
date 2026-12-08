@@ -1,4 +1,5 @@
 import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router'
+import type { Aksi } from '@gosave/shared'
 import { useSesi } from './stores/sesi'
 
 // Android dan desktop memuat berkas lokal, jadi memakai hash (#/dashboard).
@@ -40,6 +41,30 @@ export const router = createRouter({
       component: () => import('./views/PengaturanView.vue'),
       meta: { perluPeran: true, judul: 'Pengaturan' },
     },
+    {
+      path: '/kelas',
+      name: 'kelas',
+      component: () => import('./views/KelasView.vue'),
+      meta: { perluPeran: true, judul: 'Kelas', perluAksi: 'data.ekspor' },
+    },
+    {
+      path: '/target',
+      name: 'target',
+      component: () => import('./views/TargetView.vue'),
+      meta: { perluPeran: true, judul: 'Target tabungan', perluAksi: 'target.kelola' },
+    },
+    {
+      path: '/pengumuman',
+      name: 'pengumuman',
+      component: () => import('./views/PengumumanView.vue'),
+      meta: { perluPeran: true, judul: 'Pengumuman', perluAksi: 'pengumuman.kelola' },
+    },
+    {
+      path: '/log',
+      name: 'log',
+      component: () => import('./views/LogView.vue'),
+      meta: { perluPeran: true, judul: 'Log dan ekspor', perluAksi: 'log.lihat' },
+    },
     { path: '/login', name: 'login', component: () => import('./views/LoginView.vue') },
     { path: '/tidak-terhubung', name: 'tidak-terhubung', component: () => import('./views/TidakTerhubungView.vue') },
     // Halaman unduh terbuka untuk siapa pun, tanpa memilih peran
@@ -53,6 +78,8 @@ router.beforeEach(async (to) => {
   await sesi.pastikanSiap() // memulihkan mode dan sesi login yang tersimpan
 
   if (to.meta.perluPeran && !sesi.peran) return { name: 'pilih-mode' }
+  // Halaman khusus Admin: peran lain kembali ke beranda (penjaga sebenarnya tetap RLS di database)
+  if (typeof to.meta.perluAksi === 'string' && !sesi.boleh(to.meta.perluAksi as Aksi)) return { name: 'dashboard' }
   // Sudah punya peran: halaman awal tidak perlu ditampilkan lagi, kecuali sengaja memilih mode (?mode=demo)
   if (to.name === 'pilih-mode' && sesi.peran && !to.query.mode) return { name: 'dashboard' }
 })

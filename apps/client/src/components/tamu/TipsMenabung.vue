@@ -24,7 +24,7 @@ onBeforeUnmount(() => clearInterval(timer))
 
 <template>
   <section
-    class="relative overflow-hidden rounded-[28px] bg-peran-700 p-6 text-white"
+    class="relative overflow-hidden rounded-none bg-peran-700 p-6 text-white"
     aria-labelledby="judul-tips"
     @mouseenter="jeda = true"
     @mouseleave="jeda = false"
@@ -52,7 +52,7 @@ onBeforeUnmount(() => clearInterval(timer))
           v-for="(_, i) in TIPS"
           :key="i"
           type="button"
-          class="h-2.5 rounded-full transition-all duration-300"
+          class="h-2.5 rounded-none transition-all duration-300"
           :class="i === aktif ? 'w-7 bg-koin-400' : 'w-2.5 bg-white/40 hover:bg-white/70'"
           :aria-label="`Tips ${i + 1}`"
           :aria-current="i === aktif ? 'true' : undefined"

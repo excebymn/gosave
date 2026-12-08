@@ -38,7 +38,7 @@ const kelasPilihan = (i: number) => {
   <section class="kartu" aria-labelledby="judul-kuis">
     <div class="flex items-center justify-between gap-3">
       <h2 id="judul-kuis" class="flex items-center gap-2 text-lg font-extrabold">
-        <Ikon nama="lonceng" class="text-peran-600" />
+        <Ikon nama="lonceng" class="text-peran-600" saat-terlihat />
         Kuis kilat
       </h2>
       <span class="lencana bg-koin-50 text-tinta">Soal hari ini</span>
@@ -56,7 +56,7 @@ const kelasPilihan = (i: number) => {
               :disabled="sudahJawab"
               @click="jawab(i, $event)"
             >
-              <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-black/5 text-sm">
+              <span class="grid h-7 w-7 shrink-0 place-items-center rounded-none bg-black/5 text-sm">
                 <Ikon v-if="sudahJawab && i === soal.benar" nama="centang" :ukuran="16" :tebal="3" />
                 <Ikon v-else-if="sudahJawab && i === dipilih" nama="tutup" :ukuran="16" :tebal="3" />
                 <template v-else>{{ 'ABC'[i] }}</template>

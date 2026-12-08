@@ -12,6 +12,7 @@ import {
   type Nasabah,
 } from '@gosave/shared'
 import { getRepo } from '../../repo'
+import { useNotifikasi } from '../../stores/notifikasi'
 import { useSesi } from '../../stores/sesi'
 import AngkaNaik from '../AngkaNaik.vue'
 import Ikon from '../Ikon.vue'
@@ -31,6 +32,7 @@ const props = defineProps<{
 const emit = defineEmits<{ tersimpan: [] }>()
 
 const sesi = useSesi()
+const notif = useNotifikasi()
 const repo = getRepo()
 
 type Langkah = 'pilih' | 'nominal' | 'sukses'
@@ -100,6 +102,11 @@ async function kirim() {
       idTransaksi: baru.id,
     }
     langkah.value = 'sukses'
+    // Struk sudah menjadi konfirmasi; catatannya masuk riwayat notifikasi tanpa toast tambahan
+    notif.catat(
+      { jenis: 'transaksi', judul: `${baru.jenis_transaksi} ${rupiah(baru.nominal)} tersimpan`, isi: `${n.nama_siswa} · saldo ${rupiah(saldoBaru)}`, tautan: 'transaksi' },
+      { toast: false },
+    )
     emit('tersimpan')
   } catch (e) {
     galat.value = pesanGalat(e)
@@ -148,13 +155,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', tekanKunci))
   <section class="kartu overflow-hidden" aria-labelledby="judul-catat">
     <div class="flex items-center justify-between gap-3">
       <h2 id="judul-catat" class="flex items-center gap-2 text-lg font-extrabold">
-        <Ikon nama="transaksi" class="text-peran-600" />
+        <Ikon nama="transaksi" class="text-peran-600" saat-terlihat />
         Catat setor atau tarik
       </h2>
       <ol class="flex items-center gap-1.5 text-xs font-bold text-redup" aria-label="Langkah">
         <li v-for="(l, i) in (['pilih', 'nominal', 'sukses'] as const)" :key="l" class="flex items-center gap-1.5">
           <span
-            class="grid h-6 w-6 place-items-center rounded-full transition-colors duration-300"
+            class="grid h-6 w-6 place-items-center rounded-none transition-colors duration-300"
             :class="langkah === l ? 'bg-peran-600 text-white' : i < ['pilih', 'nominal', 'sukses'].indexOf(langkah) ? 'bg-peran-200 text-peran-800' : 'bg-peran-50 text-redup'"
             :aria-current="langkah === l ? 'step' : undefined"
           >
@@ -185,13 +192,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', tekanKunci))
         </div>
 
         <!-- Langkah 2: nominal -->
-        <div v-else-if="langkah === 'nominal' && terpilih" key="nominal" class="grid gap-5 md:grid-cols-[1fr_1fr] md:gap-8">
+        <div v-else-if="langkah === 'nominal' && terpilih" key="nominal" class="grid grid-cols-1 gap-5 md:grid-cols-[1fr_1fr] md:gap-8 [&>*]:min-w-0">
           <div class="flex flex-col gap-4">
-            <div class="flex items-center gap-3 rounded-kartu bg-peran-50 p-3">
+            <div class="flex items-center gap-3 border border-tinta bg-peran-50 p-3">
               <button type="button" class="tombol h-10 w-10 shrink-0 bg-permukaan p-0! text-peran-700 hover:bg-peran-100" aria-label="Ganti nasabah" @click="kembaliKePilihan">
                 <Ikon nama="kembali" />
               </button>
-              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-peran-600 font-extrabold text-white">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-none bg-peran-600 font-extrabold text-white">
                 {{ terpilih.nama_siswa.charAt(0).toUpperCase() }}
               </span>
               <div class="min-w-0 flex-1">
@@ -231,7 +238,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', tekanKunci))
                 v-for="c in CEPAT"
                 :key="c"
                 type="button"
-                class="rounded-full border border-garis bg-permukaan px-3 py-1.5 text-sm font-bold transition-all hover:border-peran-300 hover:bg-peran-50 active:scale-95"
+                class="rounded-none border border-tinta bg-permukaan px-3 py-1.5 text-sm font-bold transition-all hover:border-peran-300 hover:bg-peran-50 active:scale-95"
                 @click="digit = tambahNominal(digit, c)"
               >
                 +{{ c.toLocaleString('id-ID') }}
@@ -239,7 +246,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', tekanKunci))
               <button
                 v-if="jenis === 'Tarik' && saldoSaatIni > 0"
                 type="button"
-                class="rounded-full border border-tarik-700 bg-tarik-50 px-3 py-1.5 text-sm font-bold text-tarik-700 transition-all active:scale-95"
+                class="rounded-none border border-tarik-700 bg-tarik-50 px-3 py-1.5 text-sm font-bold text-tarik-700 transition-all active:scale-95"
                 @click="digit = String(saldoSaatIni)"
               >
                 Tarik semua
@@ -274,7 +281,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', tekanKunci))
           </div>
 
           <div class="flex flex-col gap-3">
-            <div class="rounded-kartu bg-peran-50 px-4 py-4 text-center" aria-live="polite">
+            <div class="border border-tinta bg-peran-50 px-4 py-4 text-center" aria-live="polite">
               <p class="text-sm text-redup">Nominal</p>
               <p
                 class="text-4xl font-extrabold tabular-nums transition-colors"

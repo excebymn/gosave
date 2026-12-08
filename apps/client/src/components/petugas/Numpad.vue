@@ -43,7 +43,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', tekanKunci))
       :key="t"
       type="button"
       :disabled="nonaktif"
-      class="grid h-14 place-items-center rounded-kontrol border border-garis bg-permukaan text-2xl font-extrabold transition-all duration-100 select-none hover:border-peran-300 hover:bg-peran-50 active:scale-95 active:bg-peran-100 disabled:opacity-50 sm:h-16"
+      class="grid h-14 place-items-center rounded-kontrol border border-tinta bg-permukaan text-2xl font-extrabold transition-all duration-100 select-none hover:border-peran-300 hover:bg-peran-50 active:scale-95 active:bg-peran-100 disabled:opacity-50 sm:h-16"
       :class="t === 'hapus' ? 'text-redup' : t === '000' ? 'text-xl' : ''"
       :aria-label="t === 'hapus' ? 'Hapus satu angka' : t"
       @click="tekan(t)"

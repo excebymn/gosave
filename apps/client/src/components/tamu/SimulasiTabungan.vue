@@ -18,7 +18,7 @@ const berikutnya = computed(() => PEMBANDING.find((p) => hasil.value.total < p.h
 <template>
   <section class="kartu" aria-labelledby="judul-simulasi">
     <h2 id="judul-simulasi" class="flex items-center gap-2 text-lg font-extrabold">
-      <Ikon nama="koin" class="text-peran-600" />
+      <Ikon nama="koin" class="text-peran-600" saat-terlihat />
       Simulasi: kalau kamu menabung…
     </h2>
 
@@ -34,11 +34,11 @@ const berikutnya = computed(() => PEMBANDING.find((p) => hasil.value.total < p.h
 
         <fieldset>
           <legend class="font-bold">Seberapa sering</legend>
-          <div class="mt-2 inline-flex rounded-full bg-peran-100 p-1 text-sm font-bold">
+          <div class="mt-2 inline-flex rounded-none bg-peran-100 p-1 text-sm font-bold">
             <label
               v-for="f in ([['hari-sekolah', 'Tiap hari sekolah'], ['pekan', 'Tiap pekan']] as const)"
               :key="f[0]"
-              class="cursor-pointer rounded-full px-4 py-1.5 transition-all duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-peran-500"
+              class="cursor-pointer rounded-none px-4 py-1.5 transition-all duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-peran-500"
               :class="frekuensi === f[0] ? 'bg-permukaan text-peran-700 shadow-sm' : 'text-redup'"
             >
               <input v-model="frekuensi" type="radio" name="sim-frekuensi" :value="f[0]" class="sr-only" />
@@ -56,7 +56,7 @@ const berikutnya = computed(() => PEMBANDING.find((p) => hasil.value.total < p.h
         </div>
       </div>
 
-      <div class="rounded-kartu bg-peran-50 p-5">
+      <div class="border border-tinta bg-peran-50 p-5">
         <p class="text-sm text-redup">Tabunganmu jadi</p>
         <p class="text-4xl font-extrabold text-peran-700"><AngkaNaik :nilai="hasil.total" :durasi="500" /></p>
 

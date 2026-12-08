@@ -36,17 +36,17 @@ const WARNA_PODIUM: Record<number, string> = {
   <section class="kartu" aria-labelledby="judul-papan">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h2 id="judul-papan" class="flex items-center gap-2 text-lg font-extrabold">
-        <Ikon nama="grafik" class="text-peran-600" />
+        <Ikon nama="grafik" class="text-peran-600" saat-terlihat />
         Papan penabung
       </h2>
-      <div role="tablist" aria-label="Jenis papan" class="inline-flex rounded-full bg-peran-100 p-1 text-sm font-bold">
+      <div role="tablist" aria-label="Jenis papan" class="inline-flex rounded-none bg-peran-100 p-1 text-sm font-bold">
         <button
           v-for="t in ([['orang', 'Perorangan'], ['kelas', 'Antar kelas']] as const)"
           :key="t[0]"
           type="button"
           role="tab"
           :aria-selected="tab === t[0]"
-          class="rounded-full px-4 py-1.5 transition-all duration-200"
+          class="rounded-none px-4 py-1.5 transition-all duration-200"
           :class="tab === t[0] ? 'bg-permukaan text-peran-700 shadow-sm' : 'text-redup hover:text-peran-700'"
           @click="tab = t[0]"
         >
@@ -86,9 +86,9 @@ const WARNA_PODIUM: Record<number, string> = {
                 </p>
                 <p class="shrink-0 text-sm font-bold text-peran-700">{{ rupiah(p.saldo) }}</p>
               </div>
-              <div class="mt-1 h-2 overflow-hidden rounded-full bg-peran-100">
+              <div class="mt-1 h-2 overflow-hidden border border-tinta bg-peran-100">
                 <div
-                  class="h-full rounded-full bg-peran-400 transition-[width] duration-700 ease-out"
+                  class="h-full rounded-none bg-peran-400 transition-[width] duration-700 ease-out"
                   :style="{ width: siap ? (p.saldo / tertinggi) * 100 + '%' : '0%', transitionDelay: i * 80 + 'ms' }"
                 ></div>
               </div>
@@ -97,7 +97,7 @@ const WARNA_PODIUM: Record<number, string> = {
               <li
                 v-for="id in p.lencana.slice(0, 3)"
                 :key="id"
-                class="grid h-7 w-7 place-items-center rounded-full ring-2 ring-permukaan"
+                class="grid h-7 w-7 place-items-center rounded-none ring-2 ring-permukaan"
                 :class="TAMPIL_LENCANA[id].latar"
                 :title="LENCANA[id].nama"
               >
@@ -115,7 +115,7 @@ const WARNA_PODIUM: Record<number, string> = {
       <ol v-else class="mt-5 flex flex-col gap-4">
         <li v-for="(k, i) in kelas" :key="k.kelas" class="flex items-center gap-3">
           <span
-            class="grid h-9 w-9 shrink-0 place-items-center rounded-full font-extrabold"
+            class="grid h-9 w-9 shrink-0 place-items-center rounded-none font-extrabold"
             :class="i === 0 ? 'bg-koin-400 text-tinta' : 'bg-peran-100 text-peran-700'"
           >
             {{ i + 1 }}
@@ -125,9 +125,9 @@ const WARNA_PODIUM: Record<number, string> = {
               <p class="font-extrabold">Kelas {{ k.kelas }}</p>
               <p class="text-sm font-bold text-peran-700">{{ rupiah(k.rataRata) }} <span class="font-normal text-redup">per anak</span></p>
             </div>
-            <div class="mt-1 h-3 overflow-hidden rounded-full bg-peran-100">
+            <div class="mt-1 h-3 overflow-hidden border border-tinta bg-peran-100">
               <div
-                class="h-full rounded-full bg-peran-500 transition-[width] duration-700 ease-out"
+                class="h-full rounded-none bg-peran-500 transition-[width] duration-700 ease-out"
                 :style="{ width: (k.rataRata / kelasTertinggi) * 100 + '%', transitionDelay: i * 100 + 'ms' }"
               ></div>
             </div>

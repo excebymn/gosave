@@ -12,7 +12,7 @@ withDefaults(defineProps<{ terang?: boolean; kecil?: boolean }>(), { terang: fal
   <span class="inline-flex items-center gap-2.5">
     <img :src="logo" alt="" class="rounded-kontrol" :class="kecil ? 'h-8 w-8' : 'h-10 w-10'" />
     <span
-      class="font-extrabold tracking-tight"
+      class="font-extrabold tracking-[-0.04em]"
       :class="[kecil ? 'text-xl' : 'text-2xl', terang ? 'text-white' : 'text-peran-700']"
     >{{ brand.name }}</span>
   </span>

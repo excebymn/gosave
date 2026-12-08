@@ -53,7 +53,7 @@ onMounted(async () => {
 
     <p v-if="galat" role="alert" class="rounded-kontrol bg-galat-50 px-4 py-3 text-galat-700">{{ galat }}</p>
 
-    <p v-else-if="!memuat && !nasabah" class="rounded-kartu bg-permukaan p-5 text-redup shadow-kartu">
+    <p v-else-if="!memuat && !nasabah" class="rounded-kartu bg-permukaan p-5 text-redup border border-tinta">
       Nasabah ini tidak ditemukan. Mungkin sudah dihapus.
     </p>
 
@@ -78,21 +78,21 @@ onMounted(async () => {
       </div>
 
       <section class="grid gap-4 sm:grid-cols-3" aria-label="Ringkasan nasabah">
-        <div class="rounded-kartu bg-permukaan p-5 shadow-kartu">
+        <div class="rounded-kartu bg-permukaan p-5 border border-tinta">
           <p class="text-sm text-redup">Total setoran</p>
           <p class="mt-1 text-2xl font-extrabold text-setor-700">{{ rupiah(ringkasan.setor) }}</p>
         </div>
-        <div class="rounded-kartu bg-permukaan p-5 shadow-kartu">
+        <div class="rounded-kartu bg-permukaan p-5 border border-tinta">
           <p class="text-sm text-redup">Total penarikan</p>
           <p class="mt-1 text-2xl font-extrabold text-tarik-700">{{ rupiah(ringkasan.tarik) }}</p>
         </div>
-        <div class="rounded-kartu bg-peran-600 p-5 text-white shadow-kartu">
+        <div class="rounded-kartu bg-peran-600 p-5 text-white border border-tinta">
           <p class="text-sm text-peran-100">Saldo</p>
           <p class="mt-1 text-2xl font-extrabold">{{ rupiah(ringkasan.saldo) }}</p>
         </div>
       </section>
 
-      <section class="rounded-kartu bg-permukaan p-5 shadow-kartu">
+      <section class="rounded-kartu bg-permukaan p-5 border border-tinta">
         <h2 class="text-lg font-extrabold">Mutasi</h2>
         <p v-if="!baris.length" class="mt-3 text-redup">{{ copy.kosong.transaksi }}</p>
 
@@ -112,7 +112,7 @@ onMounted(async () => {
                 <td class="py-2 pr-4 whitespace-nowrap">{{ formatTanggal(b.transaksi.tanggal) }}</td>
                 <td class="py-2 pr-4">
                   <span
-                    class="rounded-full px-2 py-0.5 font-bold"
+                    class="rounded-none px-2 py-0.5 font-bold"
                     :class="b.transaksi.jenis_transaksi === 'Setor' ? 'bg-setor-50 text-setor-700' : 'bg-tarik-50 text-tarik-700'"
                   >
                     {{ b.transaksi.jenis_transaksi }}
